@@ -157,7 +157,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export const weekdayName = (n) => DAYS[n];
 export function dayText(date) {
   const [y, m, d] = date.split('-').map(Number);
-  return `${DAYS[new Date(Date.parse(date)).getUTCDay()]} ${d} ${MONTHS[m - 1]} ${y}`;
+  return `${DAYS[new Date(Date.parse(date)).getUTCDay()]}, ${d} ${MONTHS[m - 1]} ${y}`;
 }
 
 // ---- Clock changes ----
@@ -243,14 +243,9 @@ export function monthWeeks(date) {
 
 export const monthTitle = (date) => `${MONTHS[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
 
-// "Wed 10 Mar 2027, 15:00 – 16:00 (CET, UTC+1)"
-export function rangeText(zone, from, to, h12) {
-  const a = localTime(zone, from);
-  const b = localTime(zone, to);
-  const end = (a.date === b.date ? '' : dayText(b.date) + ', ') + clockText(b, h12);
-  const names = [...new Set([from, to].map((ms) => zoneNames(zone, ms).join(', ')))].join(' → ');
-  return `${dayText(a.date)}, ${clockText(a, h12)} – ${end} (${names})`;
+// "Tue, 29 Dec 2026 - 5:30 am (EST)". Zones without usual letters get the
+// offset instead, such as (UTC+5).
+export function timeText(zone, ms, h12) {
+  const l = localTime(zone, ms);
+  return `${dayText(l.date)} - ${clockText(l, h12)} (${zoneNames(zone, ms)[0]})`;
 }
-
-export const copyText = (rows, from, to, h12) =>
-  rows.map((r) => `${r.name}: ${rangeText(r.zone, from, to, h12)}`).join('\n');

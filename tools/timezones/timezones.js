@@ -142,10 +142,13 @@ function drawSelection() {
   drawSelects();
   if (from === null) return $('result').replaceChildren();
   $('result').replaceChildren(
-    values(rows.map((r) => [r.name, t.rangeText(r.zone, from, to, h12())])),
-    el('div', { class: 'actions' },
-      copyButton(t.copyText(rows, from, to, h12()), 'Copy as text'),
-      copyButton(location.origin + currentUrl(), 'Copy link')));
+    values(rows.map((r) => {
+      const text = t.timeText(r.zone, from, h12());
+      const copy = copyButton(text);
+      copy.title = `Copy the time for ${r.name}`;
+      return [r.name, [el('span', {}, text), copy]];
+    })),
+    el('div', { class: 'actions' }, copyButton(location.origin + currentUrl(), 'Copy link')));
 }
 
 function drawSelects() {

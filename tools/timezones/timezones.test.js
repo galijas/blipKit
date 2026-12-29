@@ -108,14 +108,14 @@ test('warns while some places have changed their clocks and others have not', ()
   for (const d of ['2027-01-15', '2027-06-15', '2027-12-15']) assert.equal(check(d + 'T12:00Z', NY, PAR, SYD), null, d);
 });
 
-test('text for copying', () => {
-  const rows = [{ name: 'Paris', zone: 'Europe/Paris' }, { name: 'New York', zone: 'America/New_York' }, { name: 'India', zone: 'Asia/Kolkata' }];
-  assert.equal(t.copyText(rows, at('2027-03-20T18:00Z'), at('2027-03-20T19:00Z')), [
-    'Paris: Sat 20 Mar 2027, 19:00 – 20:00 (CET, UTC+1)',
-    'New York: Sat 20 Mar 2027, 14:00 – 15:00 (EDT, UTC−4)',
-    'India: Sat 20 Mar 2027, 23:30 – Sun 21 Mar 2027, 00:30 (IST, UTC+5:30)'].join('\n'));
-  assert.equal(t.rangeText('Europe/Paris', at('2027-03-28T00:30Z'), at('2027-03-28T01:30Z')),
-    'Sun 28 Mar 2027, 01:30 – 03:30 (CET, UTC+1 → CEST, UTC+2)');
+test('text of a chosen time', () => {
+  const ms = at('2026-12-29T10:30Z');
+  assert.equal(t.timeText('America/New_York', ms, true), 'Tue, 29 Dec 2026 - 5:30 am (EST)');
+  assert.equal(t.timeText('America/New_York', ms, false), 'Tue, 29 Dec 2026 - 05:30 (EST)');
+  assert.equal(t.timeText('America/New_York', at('2027-07-01T10:30Z'), true), 'Thu, 1 Jul 2027 - 6:30 am (EDT)');
+  assert.equal(t.timeText('Pacific/Auckland', ms, false), 'Tue, 29 Dec 2026 - 23:30 (NZDT)');
+  assert.equal(t.timeText('Asia/Tashkent', ms, false), 'Tue, 29 Dec 2026 - 15:30 (UTC+5)');
+  assert.equal(t.timeText('Etc/UTC', ms, false), 'Tue, 29 Dec 2026 - 10:30 (UTC)');
   assert.equal(t.clockText({ hour: 0, minute: 5 }, true), '12:05 am');
   assert.equal(t.clockText({ hour: 12, minute: 0 }, true), '12:00 pm');
 });
