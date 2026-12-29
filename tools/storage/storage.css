@@ -1,4 +1,14 @@
-.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 182px), 1fr)); gap: 16px 20px; align-items: end; }
+/* The disks on the left, the RAID level or ZFS layout set apart on the right. */
+.fields { display: flex; flex-wrap: wrap; gap: 16px 56px; }
+.field-group { display: flex; flex-wrap: wrap; gap: 16px 20px; align-items: end; }
+.field-group, .field { width: 100%; }
+@media (min-width: 601px) {
+  .field-group { width: auto; }
+  .field { width: 150px; }
+  .field:has(#size) { width: 190px; }
+  .field:has(#spares) { width: 130px; }
+  .field:has(#level), .field:has(#layout) { width: 240px; }
+}
 .field input, .field select { margin-top: 6px; }
 .with-unit { display: flex; gap: 6px; }
 .with-unit select { width: 84px; flex: none; }
