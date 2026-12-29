@@ -102,6 +102,35 @@ export function dayText(date) {
   return `${DAYS[new Date(Date.parse(date)).getUTCDay()]} ${d} ${MONTHS[m - 1]} ${y}`;
 }
 
+// ---- Date field and calendar ----
+
+// '2027-03-05' <-> '05/03/2027'
+export const dateFieldText = (date) => date.split('-').reverse().join('/');
+
+// Day first, whatever the separator: 5/3/2027, 05.03.2027, 05-03-2027.
+// Returns null for anything that is not a real date.
+export function parseDateField(text) {
+  const m = text.trim().match(/^(\d{1,2})\s*[/.\-]\s*(\d{1,2})\s*[/.\-]\s*(\d{4})\.?$/);
+  const date = m && `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  return isDate(date) ? date : null;
+}
+
+// Same day in another month, or that month's last day if it is shorter.
+export function addMonths(date, n) {
+  const [y, m, d] = date.split('-').map(Number);
+  const last = new Date(Date.UTC(y, m + n, 0)).getUTCDate();
+  return dateText(y, m + n, Math.min(d, last));
+}
+
+// Six weeks from Monday to Sunday that cover the month of a date.
+export function monthWeeks(date) {
+  const first = date.slice(0, 8) + '01';
+  const start = addDays(first, -((new Date(first).getUTCDay() + 6) % 7));
+  return Array.from({ length: 6 }, (_, w) => Array.from({ length: 7 }, (_, d) => addDays(start, w * 7 + d)));
+}
+
+export const monthTitle = (date) => `${MONTHS[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
+
 // "Wed 10 Mar 2027, 15:00 – 16:00 (UTC+1)"
 export function rangeText(zone, from, to, h12) {
   const a = localTime(zone, from);

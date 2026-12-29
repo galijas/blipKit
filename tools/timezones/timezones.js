@@ -1,6 +1,7 @@
 // Page code for the time zone planner. Time maths is in time.js, search in
 // search.js, links in state.js.
 import * as t from './time.js';
+import { datePicker } from './calendar.js';
 import { search } from './search.js';
 import { plannerUrl, readHash, parseRows, zoneLabel, MAX_ROWS } from './state.js';
 import { el, values, copyButton } from '/web/ui.js';
@@ -143,7 +144,10 @@ function lengthText(minutes) {
 
 function draw() {
   day = t.dayHours(home(), shownDate());
-  $('date').value = shownDate();
+  // Leave the field alone while this same date is being typed in it.
+  if (document.activeElement !== $('date') || t.parseDateField($('date').value) !== shownDate()) {
+    $('date').value = t.dateFieldText(shownDate());
+  }
   $('grid').replaceChildren(...rows.map(rowNode));
   drawSelection();
 }
@@ -224,7 +228,10 @@ function clearTime() {
 $('prev').addEventListener('click', () => setDate(t.addDays(shownDate(), -1)));
 $('next').addEventListener('click', () => setDate(t.addDays(shownDate(), 1)));
 $('today').addEventListener('click', () => { setDate(today()); date = null; changed(); });
-$('date').addEventListener('change', () => { if ($('date').value) setDate($('date').value); else draw(); });
+datePicker({
+  input: $('date'), button: $('open-calendar'), popup: $('calendar'),
+  get: shownDate, today, pick: setDate, problem: (text) => { $('message').textContent = text; },
+});
 $('h12').addEventListener('change', () => { save('timezones.h12', h12()); draw(); });
 $('clear').addEventListener('click', clearTime);
 $('start').addEventListener('change', () => {
@@ -460,5 +467,5 @@ start();
 // Move the "now" line, but not during a drag or while a control that would be
 // redrawn has the focus.
 setInterval(() => {
-  if (!drag && !move && !document.activeElement?.closest('#grid, #chosen, #date')) draw();
+  if (!drag && !move && !document.activeElement?.closest('#grid, #chosen, .tz-date')) draw();
 }, 60000);

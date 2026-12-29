@@ -5,10 +5,27 @@
 }
 .tz-bar { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: end; margin-top: 22px; }
 .tz-add { position: relative; flex: 1 1 300px; }
-.tz-bar input[type=text], .tz-bar input[type=date], select { margin-top: 6px; }
+.tz-bar input[type=text], select { margin-top: 6px; }
 .tz-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
 .tz-line button { min-height: 44px; }
-.tz-date input { width: 160px; }
+.tz-date { position: relative; }
+.date-field { position: relative; width: 166px; }
+.date-field input { padding-right: 44px; font-variant-numeric: tabular-nums; display: block; }
+.date-field button { position: absolute; right: 2px; bottom: 2px; min-height: 40px; width: 40px; padding: 0; border-color: transparent; background: none; }
+.date-field svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+#calendar { position: absolute; z-index: 6; top: 100%; left: 0; margin-top: 4px; padding: 10px; width: 308px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px #0003; }
+.cal-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.cal-top button { width: 40px; min-height: 40px; padding: 0; border-color: transparent; }
+.cal-title { font-weight: 600; }
+#calendar table { table-layout: fixed; }
+#calendar th { padding: 4px 0; text-align: center; border: 0; }
+#calendar td { padding: 1px; border: 0; }
+#calendar td button { width: 100%; min-height: 38px; padding: 0; border-color: transparent; background: none; font-variant-numeric: tabular-nums; }
+#calendar td button:hover { border-color: var(--accent); }
+#calendar .other { color: var(--soft); opacity: .7; }
+#calendar .now { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+#calendar .chosen { background: var(--accent); color: var(--bg); opacity: 1; }
+#calendar button:disabled { opacity: .3; cursor: default; }
 .tz-h12 { font-weight: 400; min-height: 44px; display: flex; align-items: center; }
 #message { min-height: 1.55em; margin: 6px 0; }
 #found { position: absolute; z-index: 5; left: 0; right: 0; top: 100%; margin: 4px 0 0; padding: 4px; list-style: none; max-height: 380px; overflow-y: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 6px 20px #0003; }

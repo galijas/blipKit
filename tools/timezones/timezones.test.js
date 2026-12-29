@@ -78,6 +78,34 @@ test('dates and zones from outside are checked', () => {
   for (const z of ['Mars/Base', '+02:00', '', '<b>']) assert.equal(t.isZone(z), false, z);
 });
 
+test('the date field reads day first', () => {
+  assert.equal(t.dateFieldText('2027-03-05'), '05/03/2027');
+  for (const s of ['05/03/2027', '5/3/2027', '05.03.2027', '5. 3. 2027.', '05-03-2027', ' 05/03/2027 ']) assert.equal(t.parseDateField(s), '2027-03-05', s);
+  assert.equal(t.parseDateField('29/02/2028'), '2028-02-29');
+  for (const s of ['29/02/2027', '31/04/2027', '03/20/2027', '2027/03/05', '05/03/27', '05/03/1999', '', 'x']) assert.equal(t.parseDateField(s), null, s);
+});
+
+test('calendar weeks run from Monday to Sunday', () => {
+  for (let d = '2026-01-15'; d < '2029-01-01'; d = t.addMonths(d, 1)) {
+    const weeks = t.monthWeeks(d);
+    assert.ok(weeks.every((w) => w.length === 7 && t.dayText(w[0]).startsWith('Mon') && t.dayText(w[6]).startsWith('Sun')), d);
+    assert.ok(weeks[0].includes(d.slice(0, 8) + '01'), d);
+    const last = t.addDays(t.addMonths(d.slice(0, 8) + '01', 1), -1);
+    assert.ok(weeks.flat().includes(last), last);
+  }
+  assert.equal(t.monthWeeks('2027-03-20')[0][0], '2027-03-01'); // starts on a Monday
+  assert.equal(t.monthWeeks('2027-08-20')[0][0], '2027-07-26'); // starts on a Sunday
+  assert.equal(t.monthTitle('2027-08-20'), 'Aug 2027');
+});
+
+test('moving by months stays inside the month', () => {
+  assert.equal(t.addMonths('2027-01-31', 1), '2027-02-28');
+  assert.equal(t.addMonths('2028-01-31', 1), '2028-02-29');
+  assert.equal(t.addMonths('2027-12-15', 1), '2028-01-15');
+  assert.equal(t.addMonths('2027-01-15', -1), '2026-12-15');
+  assert.equal(t.addMonths('2027-03-31', -1), '2027-02-28');
+});
+
 test('a shared link gives back the same plan, all after the #', () => {
   const s = {
     rows: [{ zone: 'America/Los_Angeles', name: 'San Francisco' }, { zone: 'Etc/GMT-2', name: 'UTC+2' }, { zone: 'America/Sao_Paulo', name: 'São Paulo & co ~1' }],
