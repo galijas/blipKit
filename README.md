@@ -1,4 +1,4 @@
-# Website tools
+# blipKit
 
 A small self-hosted website with tools for networks and servers. Work in progress: the tools are done, the install script is coming.
 

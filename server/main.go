@@ -1,4 +1,4 @@
-// Command website-tools serves the site: its pages and its small API.
+// Command blipkit serves the site: its pages and its small API.
 package main
 
 import (

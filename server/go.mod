@@ -1,4 +1,4 @@
-module website-tools
+module blipkit
 
 go 1.27
 

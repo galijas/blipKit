@@ -60,7 +60,7 @@ func (c *rdapClient) fetch(ctx context.Context, address string, into any) error 
 		return err
 	}
 	req.Header.Set("Accept", "application/rdap+json, application/json")
-	req.Header.Set("User-Agent", "website-tools")
+	req.Header.Set("User-Agent", "blipkit")
 	res, err := c.http.Do(req)
 	if err != nil {
 		return err
