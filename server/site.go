@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"html"
 	"html/template"
@@ -10,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -74,10 +76,17 @@ func newSite(root string, b *backend) (http.Handler, error) {
 	// Tools with a server part: their API, and a plain text version of their
 	// page for command line programs.
 	textPages := map[string]http.HandlerFunc{}
+	hasLookup := slices.ContainsFunc(tools, func(t Tool) bool { return t.ID == "lookup" && !t.Planned })
 	for _, t := range tools {
 		if t.ID == "myip" && !t.Planned {
-			mux.HandleFunc("GET /api/myip", b.limited(b.myIP(cfg)))
+			mux.HandleFunc("GET /api/myip", b.limited(b.myIP(cfg, hasLookup)))
 			textPages[t.ID] = b.limited(b.plainIP)
+		}
+		if t.ID == "lookup" && !t.Planned {
+			if b.lookups == nil {
+				return nil, errors.New("the lookup tool is not set up")
+			}
+			b.lookups.register(mux, b)
 		}
 	}
 

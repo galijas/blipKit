@@ -16,15 +16,16 @@ async function askHost(host, version) {
   }
 }
 
-const addressBlock = ({ version, ip }) => el('div', { class: 'address' },
+const addressBlock = ({ version, ip }, lookup) => el('div', { class: 'address' },
   el('h2', {}, `IPv${version}`),
-  ip ? el('div', {}, el('span', { class: 'ip' }, ip), copyButton(ip))
+  ip ? el('div', {}, el('span', { class: 'ip' }, ip), copyButton(ip),
+    lookup && el('a', { href: `/lookup#q=${ip}` }, 'Look up'))
     : el('p', { class: 'none' }, `Not found. Your connection does not seem to use IPv${version}.`));
 
 function show(own, found) {
   const page = location.origin + location.pathname;
   result.replaceChildren(
-    ...addressRows(own.ip, found).map(addressBlock),
+    ...addressRows(own.ip, found).map((row) => addressBlock(row, own.lookup && !own.local)),
     own.local ? el('p', { class: 'note' }, 'This is a private address: you reached this site from the same computer or network, so it is not your address on the internet.') : '',
     el('details', {}, el('summary', {}, 'More details'), values([
       ['This page used', `IPv${versionOf(own.ip)}`],

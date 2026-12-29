@@ -15,6 +15,7 @@ func testBackend(t *testing.T) *backend {
 	if err != nil {
 		t.Fatal(err)
 	}
+	b.lookups = &lookups{rdap: newRDAP(), dns: &dnsClient{}, answers: newCache(100, 10)}
 	return b
 }
 
@@ -40,6 +41,8 @@ func TestRoutes(t *testing.T) {
 		"/storage":                     302,
 		"/storage/raid":                200,
 		"/storage/zfs":                 200,
+		"/lookup":                      200,
+		"/tools/lookup/query.js":       200,
 		"/myip":                        200,
 		"/api/myip":                    200,
 		"/api/nothing":                 404,

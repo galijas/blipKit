@@ -1,10 +1,11 @@
 # Website tools
 
-A small self-hosted website with tools for networks and servers. Work in progress: all tools except Lookup are done; Lookup and the install script are coming.
+A small self-hosted website with tools for networks and servers. Work in progress: the tools are done, the install script is coming.
 
 - **Subnet Tools:** calculate a network, split it, or turn ranges into CIDRs. IPv4 and IPv6, in your browser: the input stays after the `#` in the URL, which is never sent to the server.
 - **Time Zone Planner:** compare cities and time zones hour by hour, pick a time and share it as a link. Runs in your browser.
 - **What's My IP:** the visitor's public IPv4 and IPv6 address, as plain text for `curl`.
+- **Lookup:** location, network, owner, abuse contact and reverse DNS of an IP address; DNS records, registrar and dates of a domain.
 - **RAID & ZFS Calculator:** usable space and failure tolerance for RAID 0, 1, 5, 6 and 10, and for ZFS mirrors, RAIDZ1-3 and stripes.
 - No trackers and no accounts.
 
@@ -24,6 +25,14 @@ Then open <http://127.0.0.1:8080>. With `-dev`, edits to pages and config show u
 - `content/`: your own pages. `content/about.html` becomes `/about`. Images in `content/images/` are served under `/images/`.
 
 The Apps section comes from `apps` in `site.config.json`. Each app has a name, a description, an optional `homepage` and a list of `downloads` (label and link). With `"apps": []` the section and its menu link disappear.
+
+## Lookup
+
+- **Location and network** come from the free [DB-IP](https://db-ip.com) Lite databases, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Run `scripts/update-ip-database.sh` once a month and restart the server. It needs about 140 MB of disk space in `data/`. Without them, the rest of the tool still works.
+- **Owner, registrar and dates** come from the registries over RDAP. Some top-level domains, such as `.de`, do not offer it.
+- **DNS records** come from the DNS server in `/etc/resolv.conf`. Use `-resolv-conf` to name another file.
+
+Looking something up sends that address or name to those registries and DNS servers, from your server. Answers are kept in memory for up to 12 hours. What was looked up is not written to the log.
 
 ## Add a tool
 

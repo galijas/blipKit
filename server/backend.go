@@ -13,10 +13,14 @@ import (
 type backend struct {
 	trusted []netip.Prefix // proxies whose X-Forwarded-For is believed
 	limit   *limiter
+	// Lookup asks other servers, so it is counted separately. One lookup takes
+	// up to three requests.
+	lookupLimit *limiter
+	lookups     *lookups
 }
 
 func newBackend(trusted string) (*backend, error) {
-	b := &backend{limit: newLimiter(60, time.Minute)}
+	b := &backend{limit: newLimiter(60, time.Minute), lookupLimit: newLimiter(90, time.Minute)}
 	for _, s := range strings.Split(trusted, ",") {
 		if s = strings.TrimSpace(s); s == "" {
 			continue
@@ -62,8 +66,16 @@ func (b *backend) clientIP(r *http.Request) netip.Addr {
 
 // limited refuses visitors who send too many requests.
 func (b *backend) limited(next http.HandlerFunc) http.HandlerFunc {
+	return b.limitedBy(b.limit, next)
+}
+
+func (b *backend) lookupLimited(next http.HandlerFunc) http.HandlerFunc {
+	return b.limitedBy(b.lookupLimit, next)
+}
+
+func (b *backend) limitedBy(l *limiter, next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !b.limit.allow(b.clientIP(r)) {
+		if !l.allow(b.clientIP(r)) {
 			w.Header().Set("Retry-After", "60")
 			http.Error(w, "Too many requests. Try again in a minute.", http.StatusTooManyRequests)
 			return

@@ -122,7 +122,7 @@ func TestMyIPPage(t *testing.T) {
 		t.Error("a browser did not get the page")
 	}
 	w := ask(site, "/api/myip", from, "", "")
-	if want := `{"ip":"203.0.113.5","ipv4Host":"","ipv6Host":"","local":false}`; strings.TrimSpace(w.Body.String()) != want {
+	if want := `{"ip":"203.0.113.5","ipv4Host":"","ipv6Host":"","local":false,"lookup":true}`; strings.TrimSpace(w.Body.String()) != want {
 		t.Errorf("got %s", w.Body)
 	}
 	if w.Header().Get("Cache-Control") != "no-store" {

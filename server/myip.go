@@ -25,7 +25,7 @@ func (b *backend) plainIP(w http.ResponseWriter, r *http.Request) {
 
 // myIP answers the What's My IP page. It also names the two extra hosts that
 // the page asks to find the visitor's IPv4 and IPv6 addresses separately.
-func (b *backend) myIP(cfg Config) http.HandlerFunc {
+func (b *backend) myIP(cfg Config, hasLookup bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ip := b.clientIP(r)
 		sendJSON(w, map[string]any{
@@ -33,6 +33,7 @@ func (b *backend) myIP(cfg Config) http.HandlerFunc {
 			"local":    isLocal(ip),
 			"ipv4Host": cfg.IPv4Host,
 			"ipv6Host": cfg.IPv6Host,
+			"lookup":   hasLookup, // whether to link to the Lookup tool
 		})
 	}
 }
