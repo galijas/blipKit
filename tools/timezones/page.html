@@ -1,0 +1,37 @@
+<h1>Time zone planner</h1>
+
+<div class="tz-bar">
+<div class="tz-add">
+<label for="add">Add a city or time zone</label>
+<input id="add" type="text" role="combobox" aria-expanded="false" aria-controls="found" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Tokyo, Texas, CET or UTC+2">
+<ul id="found" role="listbox" aria-label="Matches" hidden></ul>
+</div>
+<div class="tz-date">
+<label for="date">Date</label>
+<div class="tz-line">
+<button type="button" id="prev" aria-label="Previous day">‹</button>
+<input id="date" type="date" min="2000-01-01" max="2099-12-31">
+<button type="button" id="next" aria-label="Next day">›</button>
+<button type="button" id="today">Today</button>
+</div>
+</div>
+<label class="tz-h12"><input type="checkbox" id="h12">12-hour clock</label>
+</div>
+<p id="message" class="error" role="status"></p>
+
+<div class="tz-scroll"><div id="grid"></div></div>
+<p class="hint tz-legend"><span class="work">8–18</span><span class="edge">6–8, 18–22</span><span class="night">22–6</span> Each column is the same moment everywhere. The first row sets the day.</p>
+
+<section id="chosen">
+<h2>Chosen time</h2>
+<p id="how" class="hint">Drag across the grid, or click an hour. You can also set it here.</p>
+<div class="tz-line">
+<div><label for="start">Start</label><select id="start"></select></div>
+<div><label for="length">Length</label><select id="length"></select></div>
+<button type="button" id="clear">Clear</button>
+</div>
+<div id="result" aria-live="polite"></div>
+</section>
+
+<p class="hint tz-credit">City list from <a href="https://www.geonames.org/">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, shortened. Everything runs in your browser.</p>
+<noscript><p>The planner runs in your browser and needs JavaScript.</p></noscript>

@@ -1,8 +1,9 @@
 # Website tools
 
-A small self-hosted website with tools for networks and servers. Work in progress: the subnet tools are done; the rest and the install script are coming.
+A small self-hosted website with tools for networks and servers. Work in progress: the subnet tools and the time zone planner are done; the rest and the install script are coming.
 
 - **Subnet tools:** calculate a network, split it, or turn ranges into CIDRs. IPv4 and IPv6, in your browser: the input stays after the `#` in the URL, which is never sent to the server.
+- **Time zone planner:** compare cities and time zones hour by hour, pick a time and share it as a link. Runs in your browser.
 - No trackers and no accounts.
 
 ## Run it locally
@@ -36,3 +37,7 @@ Create `tools/<name>/` and add `<name>` to `tools` in `site.config.json`:
     cd server && go vet ./... && go test ./...
 
 Node.js is only needed for the tests.
+
+## City list
+
+The time zone planner uses city data from [GeoNames](https://www.geonames.org/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and shortened by `dev/make-places.py`. Run that script again to update `tools/timezones/places.js`. The time zone rules themselves come from the visitor's browser.

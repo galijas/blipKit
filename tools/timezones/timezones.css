@@ -1,0 +1,61 @@
+:root {
+  --work: light-dark(#fff3c4, #5a4a14);
+  --edge: light-dark(#e6eef6, #2a3a49);
+  --night: light-dark(#c9d3df, #1a2230);
+}
+.tz-bar { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: end; margin-top: 22px; }
+.tz-add { position: relative; flex: 1 1 300px; }
+.tz-bar input[type=text], .tz-bar input[type=date], select { margin-top: 6px; }
+.tz-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.tz-line button { min-height: 44px; }
+.tz-date input { width: 160px; }
+.tz-h12 { font-weight: 400; min-height: 44px; display: flex; align-items: center; }
+#message { min-height: 1.55em; margin: 6px 0; }
+#found { position: absolute; z-index: 5; left: 0; right: 0; top: 100%; margin: 4px 0 0; padding: 4px; list-style: none; max-height: 380px; overflow-y: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 6px 20px #0003; }
+#found li { display: flex; gap: 12px; justify-content: space-between; padding: 9px 10px; border-radius: 4px; cursor: pointer; }
+#found li[aria-selected=true] { background: var(--panel); outline: 1px solid var(--accent); }
+#found li.none { cursor: default; color: var(--soft); }
+#found .detail { color: var(--soft); font-size: 14px; text-align: right; }
+
+.tz-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+.tz-row { display: flex; align-items: stretch; min-width: max-content; }
+.tz-row + .tz-row { border-top: 1px solid var(--line); }
+.tz-head { flex: 0 0 236px; padding: 8px 6px 8px 12px; display: grid; grid-template-columns: 1fr auto; gap: 0 6px; align-items: center; }
+.tz-name { font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.tz-info { font-size: 13px; color: var(--soft); line-height: 1.35; }
+.tz-info .change { color: var(--bad); }
+.tz-buttons { display: flex; }
+.tz-buttons button { min-height: 32px; width: 32px; padding: 0; border-color: transparent; background: none; color: var(--soft); }
+.tz-buttons button:hover { color: var(--accent); border-color: var(--line); }
+.tz-buttons svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+/* Must never be narrower than its cells, or the highlight would be misplaced. */
+.tz-cells { position: relative; flex: 1 0 auto; display: flex; user-select: none; cursor: pointer; }
+.tz-cell { flex: 1 0 29px; padding: 5px 0; text-align: center; font-size: 11px; line-height: 14px; font-variant-numeric: tabular-nums; }
+.tz-cell > * { display: block; height: 14px; white-space: nowrap; }
+.tz-cell .hour { font-size: 15px; height: 19px; line-height: 19px; }
+.tz-cell .day { font-weight: 700; }
+.tz-cell.newday { box-shadow: inset 2px 0 0 var(--soft); }
+.work { background: var(--work); }
+.edge { background: var(--edge); }
+.night { background: var(--night); }
+.tz-sel, .tz-now { position: absolute; top: 0; bottom: 0; pointer-events: none; }
+.tz-sel { border: solid var(--accent); border-width: 0 2px; background: color-mix(in srgb, var(--accent) 28%, transparent); }
+.tz-now { width: 2px; background: var(--bad); }
+.tz-legend { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-top: 10px; max-width: none; }
+.tz-legend span { padding: 0 8px; border-radius: 4px; color: var(--ink); }
+#chosen { margin-top: 32px; }
+#chosen h2 { margin-bottom: 4px; }
+#chosen .tz-line { margin-block: 10px 18px; }
+#chosen select { width: auto; min-width: 130px; display: block; }
+#chosen .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+#chosen .values dd { font-family: inherit; font-size: 16px; }
+.tz-credit { margin-top: 40px; }
+
+/* Narrow screens: the name goes above its hours and stays in view while the
+   hours scroll sideways. */
+@media (max-width: 1010px) {
+  .tz-row { flex-direction: column; width: max-content; }
+  .tz-head { position: sticky; left: 0; width: calc(100vw - 42px); flex: none; padding: 8px 8px 6px 12px; }
+  .tz-cell { flex: 1 0 38px; }
+  .tz-buttons button { width: 40px; min-height: 40px; }
+}

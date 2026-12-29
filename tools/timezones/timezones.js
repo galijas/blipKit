@@ -1,0 +1,357 @@
+// Page code for the time zone planner. Time maths is in time.js, search in
+// search.js, links in state.js.
+import * as t from './time.js';
+import { search } from './search.js';
+import { plannerUrl, readHash, parseRows, zoneLabel, MAX_ROWS } from './state.js';
+import { el, values, copyButton } from '/web/ui.js';
+
+const $ = (id) => document.getElementById(id);
+const SAVED = 'timezones.rows';
+
+let rows = [];     // { zone, name }; the first row sets the day shown
+let date = null;   // chosen day in the first row's zone, or null for today
+let from = null;   // chosen time, as moments
+let to = null;
+let day;           // dayHours() of the day shown
+
+const home = () => rows[0]?.zone ?? 'Etc/UTC';
+const today = () => t.localTime(home(), Date.now()).date;
+const shownDate = () => (from !== null ? t.localTime(home(), from).date : date ?? today());
+const h12 = () => $('h12').checked;
+
+// Storage can be blocked in the browser; the planner works without it.
+const load = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* not saved */ } };
+
+// ---- Grid ----
+
+const icon = (path) => {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 20 20');
+  svg.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', path);
+  svg.append(p);
+  return svg;
+};
+const TOP = 'M4 3h12M10 17V7M6 11l4-4 4 4';
+const CROSS = 'M5 5l10 10M15 5L5 15';
+
+function cell(zone, ms, previous) {
+  const l = t.localTime(zone, ms);
+  const kind = l.hour >= 8 && l.hour < 18 ? 'work' : l.hour >= 6 && l.hour < 22 ? 'edge' : 'night';
+  const newDay = previous !== l.date;
+  const minutes = l.minute ? `:${String(l.minute).padStart(2, '0')}` : '';
+  const half = h12() ? (l.hour < 12 ? 'am' : 'pm') : '';
+  // Both ":30" and "am" do not fit on one line, so am/pm then goes on top.
+  const top = newDay ? el('span', { class: 'day' }, t.weekdayName(l.weekday)) : el('span', {}, minutes ? half : '');
+  const node = el('div', { class: `tz-cell ${kind}${newDay && previous ? ' newday' : ''}` },
+    top,
+    el('span', { class: 'hour' }, h12() ? l.hour % 12 || 12 : l.hour),
+    el('span', {}, minutes || half));
+  return { node, date: l.date };
+}
+
+function rowNode(row, i) {
+  // Offsets are shown for the chosen time, otherwise for now or midday.
+  const at = from ?? (shownDate() === today() ? Date.now() : (day.start + day.end) / 2);
+  const offset = t.offsetAt(row.zone, at);
+  const changes = t.offsetAt(row.zone, day.start) !== t.offsetAt(row.zone, day.end);
+  const difference = i === 0 ? null : t.differenceText(offset - t.offsetAt(home(), at));
+  const cells = el('div', { class: 'tz-cells', 'aria-hidden': 'true' });
+  let previous = null;
+  for (const ms of day.hours) {
+    const c = cell(row.zone, ms, previous);
+    previous = c.date;
+    cells.append(c.node);
+  }
+  const button = (label, path, onclick) => el('button', { type: 'button', title: label, 'aria-label': `${label}: ${row.name}`, onclick }, icon(path));
+  return el('div', { class: 'tz-row' },
+    el('div', { class: 'tz-head' },
+      el('div', {},
+        el('div', { class: 'tz-name' }, row.name),
+        el('div', { class: 'tz-info' }, [t.offsetText(offset), difference].filter(Boolean).join(' · ')),
+        el('div', { class: 'tz-info tz-time' }),
+        changes && el('div', { class: 'tz-info' }, el('span', { class: 'change' }, 'Clocks change during this day'))),
+      el('div', { class: 'tz-buttons' },
+        i > 0 && button('Move to first row', TOP, () => makeFirst(i)),
+        button('Remove', CROSS, () => remove(i)))),
+    cells);
+}
+
+// The parts that change while dragging: highlight, times and result.
+function drawSelection() {
+  const span = day.hours.length * t.HOUR;
+  const percent = (ms) => `${Math.min(100, Math.max(0, ((ms - day.start) / span) * 100))}%`;
+  const now = Date.now();
+  document.querySelectorAll('.tz-row').forEach((node, i) => {
+    const cells = node.querySelector('.tz-cells');
+    cells.querySelectorAll('.tz-sel, .tz-now').forEach((n) => n.remove());
+    if (now >= day.start && now < day.end) {
+      const line = el('div', { class: 'tz-now' });
+      line.style.left = percent(now);
+      cells.append(line);
+    }
+    if (from !== null) {
+      const box = el('div', { class: 'tz-sel' });
+      box.style.left = percent(from);
+      box.style.right = `calc(100% - ${percent(to)})`;
+      cells.append(box);
+    }
+    const clock = (ms) => t.clockText(t.localTime(rows[i].zone, ms), h12());
+    node.querySelector('.tz-time').textContent = from !== null ? `${clock(from)} – ${clock(to)}` : `Now ${clock(now)}`;
+  });
+
+  $('clear').hidden = from === null;
+  $('how').hidden = from !== null;
+  drawSelects();
+  if (from === null) return $('result').replaceChildren();
+  $('result').replaceChildren(
+    values(rows.map((r) => [r.name, t.rangeText(r.zone, from, to, h12())])),
+    el('div', { class: 'actions' },
+      copyButton(t.copyText(rows, from, to, h12()), 'Copy as text'),
+      copyButton(location.origin + currentUrl(), 'Copy link')));
+}
+
+function drawSelects() {
+  const clock = (ms) => t.clockText(t.localTime(home(), ms), h12());
+  const starts = [];
+  for (let ms = day.start; ms < day.end; ms += t.HALF) starts.push(ms);
+  // A time chosen in another zone may fall between the half hours of this one.
+  if (from !== null && !starts.includes(from)) starts.push(from);
+  starts.sort((a, b) => a - b);
+  $('start').replaceChildren(from === null && el('option', { value: '' }, 'Not set') || '',
+    ...starts.map((ms) => el('option', { value: ms }, clock(ms))));
+  $('start').value = from ?? '';
+
+  const lengths = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 24].map((h) => h * t.HOUR);
+  const length = from === null ? t.HOUR : to - from;
+  if (!lengths.includes(length)) lengths.push(length);
+  lengths.sort((a, b) => a - b);
+  $('length').replaceChildren(...lengths.map((ms) => el('option', { value: ms }, lengthText(ms / 60000))));
+  $('length').value = length;
+}
+
+function lengthText(minutes) {
+  const h = Math.floor(minutes / 60);
+  return [h && `${h} h`, minutes % 60 && `${minutes % 60} min`].filter(Boolean).join(' ');
+}
+
+function draw() {
+  day = t.dayHours(home(), shownDate());
+  $('date').value = shownDate();
+  $('grid').replaceChildren(...rows.map(rowNode));
+  drawSelection();
+}
+
+// ---- Changes ----
+
+const currentUrl = () => plannerUrl({ rows, date, from, to });
+
+// Browsers limit how often the URL may change, so wait for a pause.
+let timer;
+function changed() {
+  draw();
+  clearTimeout(timer);
+  timer = setTimeout(() => history.replaceState(null, '', currentUrl()), 300);
+}
+
+function rowsChanged() {
+  save(SAVED, rows.map((r) => `${r.zone}~${r.name}`));
+  changed();
+}
+
+function makeFirst(i) {
+  rows.unshift(...rows.splice(i, 1));
+  rowsChanged();
+}
+
+function remove(i) {
+  rows.splice(i, 1);
+  $('message').textContent = '';
+  rowsChanged();
+  $('add').focus({ preventScroll: true });
+}
+
+function add({ zone, name }) {
+  closeList();
+  $('add').value = '';
+  if (rows.some((r) => r.zone === zone && r.name === name)) $('message').textContent = `${name} is already in the list.`;
+  else if (rows.length >= MAX_ROWS) $('message').textContent = `The list is full (${MAX_ROWS} rows). Remove one first.`;
+  else {
+    $('message').textContent = '';
+    rows.push({ zone, name });
+    rowsChanged();
+  }
+}
+
+function setDate(next) {
+  if (!t.isDate(next)) return;
+  if (from !== null) {
+    // Keep the chosen time of day and length on the new day.
+    const l = t.localTime(home(), from);
+    const length = to - from;
+    from = t.toMoment(home(), next, l.hour, l.minute);
+    to = from + length;
+  }
+  date = next;
+  changed();
+}
+
+function choose(a, b) {
+  from = a;
+  to = b;
+}
+
+function clearTime() {
+  date = shownDate();
+  from = to = null;
+  changed();
+}
+
+$('prev').addEventListener('click', () => setDate(t.addDays(shownDate(), -1)));
+$('next').addEventListener('click', () => setDate(t.addDays(shownDate(), 1)));
+$('today').addEventListener('click', () => { setDate(today()); date = null; changed(); });
+$('date').addEventListener('change', () => { if ($('date').value) setDate($('date').value); else draw(); });
+$('h12').addEventListener('change', () => { save('timezones.h12', h12()); draw(); });
+$('clear').addEventListener('click', clearTime);
+$('start').addEventListener('change', () => {
+  if (!$('start').value) return;
+  const start = Number($('start').value);
+  choose(start, start + Number($('length').value));
+  changed();
+});
+$('length').addEventListener('change', () => {
+  if (from === null) return; // used once a start is chosen
+  to = from + Number($('length').value);
+  changed();
+});
+
+// ---- Picking on the grid ----
+
+// The half hour under the pointer.
+function slotAt(cells, x) {
+  const box = cells.getBoundingClientRect();
+  const slots = day.hours.length * 2;
+  const n = Math.floor(((x - box.left) / box.width) * slots);
+  return day.start + Math.min(slots - 1, Math.max(0, n)) * t.HALF;
+}
+const wholeHour = (ms) => day.start + Math.floor((ms - day.start) / t.HOUR) * t.HOUR;
+
+let drag = null;
+$('grid').addEventListener('pointerdown', (e) => {
+  const cells = e.target.closest('.tz-cells');
+  // Touch scrolls the grid instead; a tap arrives as a click below.
+  if (!cells || e.pointerType !== 'mouse' || e.button !== 0) return;
+  e.preventDefault();
+  drag = { cells, first: slotAt(cells, e.clientX), moved: false };
+  choose(wholeHour(drag.first), wholeHour(drag.first) + t.HOUR);
+  drawSelection();
+});
+window.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const slot = slotAt(drag.cells, e.clientX);
+  if (slot === drag.first && !drag.moved) return;
+  drag.moved = true;
+  choose(Math.min(slot, drag.first), Math.max(slot, drag.first) + t.HALF);
+  drawSelection();
+});
+for (const type of ['pointerup', 'pointercancel']) {
+  window.addEventListener(type, () => {
+    if (!drag) return;
+    drag = null;
+    changed();
+  });
+}
+$('grid').addEventListener('click', (e) => {
+  const cells = e.target.closest('.tz-cells');
+  if (!cells || e.pointerType === 'mouse') return;
+  const start = wholeHour(slotAt(cells, e.clientX));
+  choose(start, start + t.HOUR);
+  changed();
+});
+
+// ---- Search box ----
+
+let found = [];
+let active = -1;
+
+function closeList() {
+  found = [];
+  active = -1;
+  $('found').hidden = true;
+  $('add').setAttribute('aria-expanded', 'false');
+  $('add').removeAttribute('aria-activedescendant');
+}
+
+function mark(i) {
+  active = i;
+  [...$('found').children].forEach((li, n) => li.setAttribute('aria-selected', n === i));
+  $('add').setAttribute('aria-activedescendant', `found-${i}`);
+  $('found').children[i].scrollIntoView({ block: 'nearest' });
+}
+
+function openList() {
+  $('message').textContent = '';
+  if (!$('add').value.trim()) return closeList();
+  found = search($('add').value, from ?? (day.start + day.end) / 2);
+  $('found').hidden = false;
+  $('add').setAttribute('aria-expanded', 'true');
+  if (!found.length) {
+    active = -1;
+    $('add').removeAttribute('aria-activedescendant');
+    return $('found').replaceChildren(el('li', { class: 'none' }, 'Nothing found. Try a larger city nearby, the country, or an offset such as UTC+2.'));
+  }
+  $('found').replaceChildren(...found.map((f, i) => el('li', { role: 'option', id: `found-${i}`, onclick: () => add(f) },
+    el('span', {}, f.name), el('span', { class: 'detail' }, f.detail))));
+  mark(0);
+}
+
+$('add').addEventListener('input', openList);
+$('add').addEventListener('focus', openList);
+$('add').addEventListener('blur', closeList);
+$('found').addEventListener('pointerdown', (e) => e.preventDefault()); // keep focus, so the click arrives
+$('add').addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') return closeList();
+  if (!found.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    mark((active + (e.key === 'ArrowDown' ? 1 : -1) + found.length) % found.length);
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    add(found[active]);
+  }
+});
+
+// ---- Start ----
+
+function start() {
+  const link = readHash(location.hash);
+  ({ date, from, to } = link);
+  rows = link.rows;
+  // Without a link: the list from last time, or your own zone and UTC.
+  const saved = load(SAVED);
+  if (!rows.length && Array.isArray(saved)) rows = parseRows(saved);
+  if (!rows.length) {
+    const own = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    rows = [{ zone: 'Etc/UTC', name: 'UTC' }];
+    if (t.isZone(own) && !['UTC', 'Etc/UTC'].includes(own)) rows.unshift({ zone: own, name: zoneLabel(own) });
+  }
+  draw();
+  // On narrow screens, begin at the chosen time or the working day.
+  const scroll = document.querySelector('.tz-scroll');
+  const cells = document.querySelector('.tz-cells');
+  if (scroll.scrollWidth > scroll.clientWidth) {
+    const hour = from !== null ? (from - day.start) / t.HOUR - 1 : 7;
+    scroll.scrollLeft = (cells.scrollWidth / day.hours.length) * hour;
+  }
+}
+
+$('h12').checked = load('timezones.h12') === true;
+window.addEventListener('popstate', () => { clearTimeout(timer); start(); });
+start();
+// Move the "now" line, but not during a drag or while a control that would be
+// redrawn has the focus.
+setInterval(() => {
+  if (!drag && !document.activeElement?.closest('#grid, #chosen, #date')) draw();
+}, 60000);

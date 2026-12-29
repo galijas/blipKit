@@ -19,7 +19,7 @@
 <h2>{{.Name}}</h2>
 <div class="row{{if .Planned}} planned{{end}}">
 <p>{{.Description}}</p>
-{{if .Planned}}<p class="soon">Coming soon</p>{{else}}<a class="button" href="{{.Path}}">Open the {{.Name}}</a>{{end}}
+{{if .Planned}}<p class="soon">Coming soon</p>{{else}}<a class="button" href="{{.Path}}">Open {{.Name}}</a>{{end}}
 </div>
 </section>
 {{end}}

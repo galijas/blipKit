@@ -28,6 +28,8 @@ func TestRoutes(t *testing.T) {
 		"/subnet/calculate":            200,
 		"/subnet/split":                200,
 		"/subnet/ranges":               200,
+		"/timezones":                   200,
+		"/tools/timezones/places.js":   200,
 		"/tools/subnet/ip.js":          200,
 		"/tools/subnet/ip.test.js":     404,
 		"/tools/subnet/tool.json":      404,
