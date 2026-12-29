@@ -170,8 +170,11 @@ function moveByKey(e, i) {
   if (to === i) return;
   e.preventDefault();
   if (to < 0 || to >= rows.length) return;
-  rows.splice(to, 0, ...rows.splice(i, 1));
-  rowsChanged();
+  const row = rows[i];
+  withSlide(() => {
+    rows = rows.toSpliced(i, 1).toSpliced(to, 0, row);
+    rowsChanged();
+  }, row);
   document.querySelectorAll('.tz-grip')[to].focus(); // the row was redrawn
 }
 
@@ -281,45 +284,93 @@ $('grid').addEventListener('click', (e) => {
 
 // ---- Moving rows ----
 
-// Grab a row by its dots, or with a mouse anywhere on its name. Rows change
-// places as the pointer passes them; the grid is recalculated on release.
+// Grab a row by its dots, or with a mouse anywhere on its name. The row follows
+// the pointer and the others slide aside; the grid is recalculated on release.
 let move = null;
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const screenTop = (node) => node.getBoundingClientRect().top;
+// Where a row belongs, ignoring any sliding that is still going on.
+const placeOf = (node) => screenTop($('grid')) + node.offsetTop - $('grid').offsetTop;
+
+// Slides a row from an earlier position on the screen to where it belongs.
+function slide(node, fromTop) {
+  node.getAnimations().forEach((a) => a.cancel());
+  const distance = fromTop - placeOf(node);
+  if (calm.matches || Math.abs(distance) < 1) return;
+  node.animate([{ transform: `translateY(${distance}px)` }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
+}
+
+// Runs a change that redraws the grid, then slides every row to its new place.
+// `lifted` is a row to keep on top while it lands.
+function withSlide(change, lifted) {
+  const tops = new Map([...$('grid').children].map((node, i) => [rows[i], screenTop(node)]));
+  change();
+  [...$('grid').children].forEach((node, i) => {
+    if (rows[i] === lifted) {
+      node.classList.add('landing');
+      setTimeout(() => node.classList.remove('landing'), 180);
+    }
+    slide(node, tops.get(rows[i]));
+  });
+}
 
 $('grid').addEventListener('pointerdown', (e) => {
   const head = e.target.closest('.tz-head');
   const grip = e.target.closest('.tz-grip');
   if (move || !head || e.button !== 0 || (!grip && (e.pointerType !== 'mouse' || e.target.closest('button')))) return;
   if (!grip) e.preventDefault(); // no text selection
-  move = { node: head.closest('.tz-row'), y: e.clientY, pointer: e.pointerId, before: [...rows] };
-  move.node.classList.add('moving');
-  requestAnimationFrame(moveStep);
+  const node = head.closest('.tz-row');
+  node.getAnimations().forEach((a) => a.cancel());
+  move = { node, y: e.clientY, held: e.clientY - screenTop(node), pointer: e.pointerId, before: [...rows] };
+  node.classList.add('moving');
+  requestAnimationFrame(moveLoop);
 });
 
-function moveStep() {
+function moveLoop() {
   if (!move) return;
-  const { node, y } = move;
   // Scroll the page when held near its top or bottom edge.
   const edge = 60;
-  if (y < edge) window.scrollBy(0, -10);
-  else if (y > window.innerHeight - edge) window.scrollBy(0, 10);
+  if (move.y < edge) window.scrollBy(0, -10);
+  else if (move.y > window.innerHeight - edge) window.scrollBy(0, 10);
+  moveStep();
+  requestAnimationFrame(moveLoop);
+}
 
-  const middle = (n) => { const b = n.getBoundingClientRect(); return b.top + b.height / 2; };
-  const swap = (i) => rows.splice(i, 2, rows[i + 1], rows[i]);
-  const index = () => [...$('grid').children].indexOf(node);
+function moveStep() {
+  const { node, y, held } = move;
+  const grid = $('grid').getBoundingClientRect();
+  const height = node.offsetHeight;
+  // The row stays inside the grid.
+  const top = Math.max(grid.top, Math.min(grid.bottom - height, y - held));
+
+  const middle = (n) => placeOf(n) + n.offsetHeight / 2;
+  const pass = (other, down) => {
+    const was = screenTop(other);
+    const i = [...$('grid').children].indexOf(node) - (down ? 0 : 1);
+    rows.splice(i, 2, rows[i + 1], rows[i]);
+    // Move the other row, not this one, so the browser keeps the pointer here.
+    if (down) node.before(other); else node.after(other);
+    slide(other, was);
+  };
+  // A row gives way once the moving one covers half of it. The 2 pixels keep
+  // two rows from swapping back and forth on a rounding difference.
   let other;
-  while ((other = node.nextElementSibling) && y > middle(other)) { swap(index()); other.after(node); }
-  while ((other = node.previousElementSibling) && y < middle(other)) { swap(index() - 1); other.before(node); }
-  requestAnimationFrame(moveStep);
+  while ((other = node.nextElementSibling) && top + height > middle(other) + 2) pass(other, true);
+  while ((other = node.previousElementSibling) && top < middle(other) - 2) pass(other, false);
+  node.style.transform = `translateY(${top - placeOf(node)}px)`;
 }
 
 function endMove(cancelled) {
-  const { node, before } = move;
   moveStep(); // include the last bit of movement
+  const { node, before } = move;
+  const lifted = rows[[...$('grid').children].indexOf(node)];
   move = null;
-  node.classList.remove('moving');
-  if (cancelled) rows = before;
-  if (rows.some((r, i) => r !== before[i])) rowsChanged();
-  else draw();
+  withSlide(() => {
+    if (cancelled) rows = before;
+    if (rows.some((r, i) => r !== before[i])) rowsChanged();
+    else draw();
+  }, lifted);
 }
 
 window.addEventListener('pointermove', (e) => { if (move?.pointer === e.pointerId) move.y = e.clientY; });
