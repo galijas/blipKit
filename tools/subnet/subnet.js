@@ -57,6 +57,8 @@ function showCalculate() {
   const { net, note } = firstNetwork();
   const h = ip.hostRange(net);
   const v4 = net.v === 4;
+  const type = ip.typeOf(net);
+  const gateway = ip.probableGateway(net);
   const name = ip.formatNetwork(net);
   const mask = text(net, ip.maskOf(net.v, net.prefix));
   const single = h.count === 1n;
@@ -69,13 +71,14 @@ function showCalculate() {
       ['Network', text(net, net.first)],
       ['Broadcast', v4 ? (h.broadcast === null ? `None in a /${net.prefix}` : text(net, h.broadcast)) : null],
       [v4 ? 'Host range' : 'Address range', single ? text(net, h.first) : `${text(net, h.first)} – ${text(net, h.last)}`],
+      ['Probable gateway', gateway === null ? null : text(net, gateway)],
       [v4 ? 'Usable hosts' : 'Addresses', hosts],
       ['Subnet mask', v4 ? mask : null],
       ['Prefix length', `/${net.prefix}`],
+      ['Address type', /private/i.test(type) ? el('span', { class: 'private' }, type) : type],
     ]),
     el('details', { id: 'details' }, el('summary', {}, 'More details'), values([
       ['Address entered', net.addr === net.first ? null : text(net, net.addr)],
-      ['Address type', ip.typeOf(net)],
       ['Total addresses', count(ip.blockSize(net.v, net.prefix))],
       ['Wildcard mask', v4 ? text(net, ip.blockSize(4, net.prefix) - 1n) : null],
       ['Mask in full', v4 ? null : mask],

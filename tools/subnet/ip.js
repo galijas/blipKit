@@ -147,6 +147,16 @@ export function typeOf(net) {
   return inside(net, GLOBAL6) ? 'Global unicast (public)' : 'Reserved';
 }
 
+// Routers usually get the first host address. That is only a habit, so this is
+// a guess. In IPv6 it is the address ending in ::1, since the one before it has
+// a special meaning (RFC 4291). Returns null where a gateway makes no sense: in
+// networks of one or two addresses, and in ranges such as loopback.
+const WITH_GATEWAY = /public|private|provider|documentation/i;
+export function probableGateway(net) {
+  if (net.prefix > BITS[net.v] - 2 || !WITH_GATEWAY.test(typeOf(net))) return null;
+  return net.first + 1n;
+}
+
 // Name used for reverse DNS (PTR) of one address.
 export function reverseName(v, n) {
   if (v === 4) return formatAddress(4, n).split('.').reverse().join('.') + '.in-addr.arpa';

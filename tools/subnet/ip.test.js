@@ -180,3 +180,14 @@ test('overlaps', () => {
   const many = ip.findOverlaps(Array(50).fill(ip.parseRange('10.0.0.0/24')), 10);
   assert.deepEqual([many.pairs.length, many.more], [10, true]);
 });
+
+test('probable gateway', () => {
+  const gateway = (s) => { const g = ip.probableGateway(net(s)); return g === null ? null : show(net(s).v, g); };
+  assert.equal(gateway('192.168.1.77/24'), '192.168.1.1');
+  assert.equal(gateway('8.8.8.200/26'), '8.8.8.193');
+  assert.equal(gateway('192.0.2.5/30'), '192.0.2.5');
+  assert.equal(gateway('2001:db8:0:1::abcd/64'), '2001:db8:0:1::1');
+  for (const s of ['192.0.2.4/31', '192.0.2.5', '2001:db8::/127', '2001:db8::5', '127.0.0.0/8', '224.0.0.0/24', '0.0.0.0/0']) {
+    assert.equal(gateway(s), null, s);
+  }
+});
