@@ -1,5 +1,5 @@
 :root {
-  --work: light-dark(#fff3c4, #5a4a14);
+  --work: light-dark(#d3efd6, #24502f);
   --edge: light-dark(#e6eef6, #2a3a49);
   --night: light-dark(#c9d3df, #1a2230);
 }
@@ -57,6 +57,7 @@
 .tz-buttons { display: flex; }
 .tz-buttons button { min-height: 32px; width: 27px; padding: 0; border-color: transparent; background: none; color: var(--soft); }
 .tz-buttons button:hover { color: var(--accent); border-color: var(--line); }
+.tz-buttons .tz-remove, .tz-buttons .tz-remove:hover { color: var(--bad); }
 .tz-buttons svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 /* Must never be narrower than its cells, or the highlight would be misplaced. */
 .tz-cells { position: relative; flex: 1 0 auto; display: flex; user-select: none; cursor: pointer; }
@@ -100,6 +101,6 @@
 .moving, .landing { position: relative; z-index: 2; box-shadow: 0 6px 18px #0005; }
 .moving::after, .landing::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--accent); pointer-events: none; }
 .moving, .moving .tz-head, .moving .tz-grip { cursor: grabbing; }
-#notice { margin: 0 0 12px; padding: 10px 14px; border: 1px solid light-dark(#c9a227, #a8862a); border-radius: 8px; background: var(--work); font-size: 15px; }
+#notice { margin: 0 0 12px; padding: 10px 14px; border: 1px solid light-dark(#c9a227, #a8862a); border-radius: 8px; background: var(--panel); font-size: 15px; }
 #notice p { margin: 0; max-width: none; }
 .cal-today { width: 100%; margin-top: 6px; }

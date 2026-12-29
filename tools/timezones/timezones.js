@@ -68,7 +68,7 @@ function rowNode(row, i) {
     previous = c.date;
     cells.append(c.node);
   }
-  const button = (label, path, onclick) => el('button', { type: 'button', title: label, 'aria-label': `${label}: ${row.name}`, onclick }, icon(path));
+  const button = (label, path, onclick) => el('button', { type: 'button', class: 'tz-remove', title: label, 'aria-label': `${label}: ${row.name}`, onclick }, icon(path));
   return el('div', { class: 'tz-row' },
     el('div', { class: 'tz-head' },
       el('div', {},
