@@ -34,12 +34,16 @@ function dataDisks(disks, spares) {
 // usable: how many disks' worth of space is left for data, out of n.
 // survives: failures it always survives. best: the most it can survive if the
 // failures happen to hit the right disks.
+// speed: [read, write, small random writes] as a multiple of one disk. Read and
+// write are the best case with large files. Small writes are slower on parity,
+// because each one also has to read and rewrite the parity: 4 disk operations
+// on RAID 5 and 6 on RAID 6.
 export const RAID = {
-  0: { name: 'RAID 0', about: 'striping', min: 2, usable: (n) => n, survives: () => 0 },
-  1: { name: 'RAID 1', about: 'mirror', min: 2, usable: () => 1, survives: (n) => n - 1 },
-  5: { name: 'RAID 5', about: '1 parity', min: 3, usable: (n) => n - 1, survives: () => 1 },
-  6: { name: 'RAID 6', about: '2 parity', min: 4, usable: (n) => n - 2, survives: () => 2 },
-  10: { name: 'RAID 10', about: 'mirrored pairs', min: 4, even: true, usable: (n) => n / 2, survives: () => 1, best: (n) => n / 2 },
+  0: { name: 'RAID 0', about: 'striping', min: 2, usable: (n) => n, survives: () => 0, speed: (n) => [n, n, n] },
+  1: { name: 'RAID 1', about: 'mirror', min: 2, usable: () => 1, survives: (n) => n - 1, speed: (n) => [n, 1, 1] },
+  5: { name: 'RAID 5', about: '1 parity', min: 3, usable: (n) => n - 1, survives: () => 1, speed: (n) => [n - 1, n - 1, n / 4] },
+  6: { name: 'RAID 6', about: '2 parity', min: 4, usable: (n) => n - 2, survives: () => 2, speed: (n) => [n - 2, n - 2, n / 6] },
+  10: { name: 'RAID 10', about: 'mirrored pairs', min: 4, even: true, usable: (n) => n / 2, survives: () => 1, best: (n) => n / 2, speed: (n) => [n, n / 2, n / 2] },
 };
 
 export function raid({ level, disks, spares, size }) {
@@ -56,6 +60,7 @@ export function raid({ level, disks, spares, size }) {
     spare: spares * size,
     survives: type.survives(n),
     best: type.best?.(n) ?? type.survives(n),
+    speed: type.speed(n),
   };
 }
 
@@ -111,6 +116,9 @@ export function zfs({ layout, disks, spares, size, width = null }) {
     leftOver,
     survives: each,
     best: each * groups,
+    // Vdevs work side by side. For small random writes, each one is only about
+    // as fast as a single disk.
+    speed: layout === 'mirror' ? [groups * w, groups, groups] : [groups * (w - parity), groups * (w - parity), groups],
   };
 }
 
@@ -128,3 +136,11 @@ export function survivesText({ survives, best }, where) {
   const any = `Any ${plural(survives, 'disk')}`;
   return best > survives ? `${any}, or up to ${best} if ${where}` : any;
 }
+
+const times = (n) => `${n.toLocaleString('en', { maximumFractionDigits: 1 })}×`;
+export function speedText([read, write]) {
+  if (read === 1 && write === 1) return 'None';
+  if (read === write) return `Up to ${times(read)} read and write`;
+  return `Up to ${times(read)} read, ${write === 1 ? 'no write gain' : `${times(write)} write`}`;
+}
+export const smallWriteText = ([, , small]) => `About ${times(small)} one disk`;

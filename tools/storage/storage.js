@@ -32,16 +32,18 @@ function compare(label, types, calculate, text) {
   const rows = Object.entries(types).map(([id, type]) => {
     try {
       const r = calculate(id);
-      return [text(type, r), c.decimalSize(r.usable), c.binarySize(r.usable), r.survives === 0 ? 'None' : `Any ${r.survives}`];
+      return [text(type, r), c.decimalSize(r.usable), c.binarySize(r.usable), r.survives === 0 ? 'None' : `Any ${r.survives} ${r.survives === 1 ? 'disk' : 'disks'}`];
     } catch (e) {
       return [type.name, '–', '–', e.message];
     }
   });
   return el('details', { id: 'compare' }, el('summary', {}, label),
-    table([{ name: 'Type', text: true }, { name: 'Usable', num: true }, { name: 'In TiB', num: true }, { name: 'Disks that can fail', text: true }], rows));
+    table([{ name: 'Type', text: true }, { name: 'Usable', num: true }, { name: 'In TiB', num: true }, { name: 'Fault tolerance', text: true }], rows));
 }
 
 const TB_NOTE = 'Disks are sold in TB (1000-based). Windows and many tools count in TiB (1024-based), so they show the smaller number.';
+
+const SPEED_NOTE = 'Speed gain is compared with a single disk. It is the theoretical best for large files; the controller, network and other hardware can be slower.';
 
 function showRaid() {
   const input = readInput();
@@ -50,7 +52,8 @@ function showRaid() {
   return [
     ...headline(`Usable space with ${c.RAID[level].name}`, r.usable),
     values([
-      ['Disks that can fail', c.survivesText(r, 'each is in a different pair')],
+      ['Fault tolerance', c.survivesText(r, 'each is in a different pair')],
+      ['Speed gain', c.speedText(r.speed)],
       ['Efficiency', `${c.percent(r.usable, r.raw)} of the raw space`],
     ]),
     compare('Compare RAID levels', c.RAID, (id) => c.raid({ ...input, level: id }), (type) => type.name),
@@ -60,7 +63,9 @@ function showRaid() {
         ['Used for protection', some(r.redundancy)],
         ['Hot spares', some(r.spare)],
         ['One disk', c.bothSizes(input.size)],
+        ['Small random writes', c.smallWriteText(r.speed)],
       ]),
+      el('p', { class: 'hint' }, SPEED_NOTE),
       el('p', { class: 'hint' }, TB_NOTE),
       el('p', { class: 'hint' }, 'The file system takes a little more, depending on its type and settings.')),
   ];
@@ -78,9 +83,10 @@ function showZfs() {
     r.leftOver > 0 && el('p', { class: 'error' }, `${r.leftOver} ${r.leftOver === 1 ? 'disk does' : 'disks do'} not fit into a vdev of ${r.width} and ${r.leftOver === 1 ? 'is' : 'are'} not used.`),
     values([
       ['Pool', shape],
-      ['Disks that can fail', c.survivesText(r, `no vdev loses more than ${r.survives}`)],
-      ['Efficiency', `${c.percent(r.usable, r.raw)} of the raw space`],
+      ['Fault tolerance', c.survivesText(r, `no vdev loses more than ${r.survives}`)],
+      ['Speed gain', c.speedText(r.speed)],
       ['Filled to 80%', c.bothSizes(r.usable * 0.8)],
+      ['Efficiency', `${c.percent(r.usable, r.raw)} of the raw space`],
     ]),
     el('p', { class: 'hint' }, 'ZFS slows down when a pool is nearly full, so staying under about 80% is common advice.'),
     r.width > 12 && layout !== 'stripe' && el('p', { class: 'hint' }, `A vdev of ${r.width} disks is wide: rebuilding takes long. Several smaller vdevs are usually better.`),
@@ -96,8 +102,10 @@ function showZfs() {
         ['Hot spares', some(r.spare)],
         ['Unused disks', some(r.leftOver * input.size)],
         ['One disk', c.bothSizes(input.size)],
+        ['Small random writes', c.smallWriteText(r.speed)],
       ]),
       el('p', { class: 'hint' }, 'Estimated for 128 KiB records and 4 KiB sectors (ashift=12), without compression. Real pools differ a little; compression usually fits more data.'),
+      el('p', { class: 'hint' }, SPEED_NOTE),
       el('p', { class: 'hint' }, TB_NOTE)),
   ];
 }

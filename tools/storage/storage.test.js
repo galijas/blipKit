@@ -74,6 +74,27 @@ test('ZFS refuses impossible groups', () => {
   }
 });
 
+test('speed compared with one disk', () => {
+  const r = (level, disks, spares = 0) => c.raid({ level, disks, spares, size: TB }).speed;
+  assert.deepEqual(r(0, 8), [8, 8, 8]);
+  assert.deepEqual(r(1, 2), [2, 1, 1]);
+  assert.deepEqual(r(5, 8), [7, 7, 2]);
+  assert.deepEqual(r(6, 12), [10, 10, 2]);
+  assert.deepEqual(r(10, 8), [8, 4, 4]);
+  assert.deepEqual(r(5, 9, 1), [7, 7, 2]); // spares do not help
+  const z = (layout, disks, width = null) => c.zfs({ layout, disks, width, spares: 0, size: TB }).speed;
+  assert.deepEqual(z('mirror', 8), [8, 4, 4]);
+  assert.deepEqual(z('mirror', 6, 3), [6, 2, 2]);
+  assert.deepEqual(z('raidz2', 8), [6, 6, 1]);
+  assert.deepEqual(z('raidz2', 12, 6), [8, 8, 2]);
+  assert.deepEqual(z('stripe', 3), [3, 3, 3]);
+  assert.equal(c.speedText([6, 6, 1]), 'Up to 6× read and write');
+  assert.equal(c.speedText([8, 4, 4]), 'Up to 8× read, 4× write');
+  assert.equal(c.speedText([2, 1, 1]), 'Up to 2× read, no write gain');
+  assert.equal(c.speedText([1, 1, 1]), 'None');
+  assert.equal(c.smallWriteText([6, 6, 8 / 6]), 'About 1.3× one disk');
+});
+
 test('input', () => {
   assert.equal(c.parseSize('3.84', 'TB'), 3.84e12);
   assert.equal(c.parseSize(' 3,84 ', 'TB'), 3.84e12);
