@@ -32,7 +32,7 @@ var (
 )
 
 // newSite builds the handler for one loaded configuration.
-func newSite(root string) (http.Handler, error) {
+func newSite(root string, b *backend) (http.Handler, error) {
 	cfg, tools, err := loadConfig(root)
 	if err != nil {
 		return nil, err
@@ -71,6 +71,16 @@ func newSite(root string) (http.Handler, error) {
 
 	mux := http.NewServeMux()
 
+	// Tools with a server part: their API, and a plain text version of their
+	// page for command line programs.
+	textPages := map[string]http.HandlerFunc{}
+	for _, t := range tools {
+		if t.ID == "myip" && !t.Planned {
+			mux.HandleFunc("GET /api/myip", b.limited(b.myIP(cfg)))
+			textPages[t.ID] = b.limited(b.plainIP)
+		}
+	}
+
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 		var body bytes.Buffer
 		if err := tpl.ExecuteTemplate(&body, "home.html", base); err != nil {
@@ -98,6 +108,13 @@ func newSite(root string) (http.Handler, error) {
 			v.Title, v.Desc, v.Path, v.ToolID = p.Title, t.Description, p.Path, t.ID
 			v.Body = template.HTML(body)
 			mux.HandleFunc("GET "+p.Path, func(w http.ResponseWriter, r *http.Request) {
+				if text := textPages[t.ID]; text != nil {
+					w.Header().Set("Vary", "User-Agent, Accept")
+					if wantsText(r) {
+						text(w, r)
+						return
+					}
+				}
 				render(w, http.StatusOK, v)
 			})
 		}
@@ -157,15 +174,23 @@ func newSite(root string) (http.Handler, error) {
 		v.Body = template.HTML(body)
 		render(w, http.StatusOK, v)
 	})
-	return mux, nil
+	return secure(cfg, b.ipHosts(cfg, mux)), nil
 }
 
 // secure adds the same protective headers to every response. The content
-// security policy lets the browser load and call this site only.
-func secure(next http.Handler) http.Handler {
+// security policy lets the browser load and call this site only, plus the two
+// address hosts if they are set.
+func secure(cfg Config, next http.Handler) http.Handler {
+	connect := "'self'"
+	for _, h := range []string{cfg.IPv4Host, cfg.IPv6Host} {
+		if h != "" {
+			connect += " https://" + h
+		}
+	}
+	policy := "default-src 'self'; connect-src " + connect + "; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
-		h.Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+		h.Set("Content-Security-Policy", policy)
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "no-referrer")
 		// Browsers may keep files but must ask whether they changed, so an

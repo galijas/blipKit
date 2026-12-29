@@ -9,6 +9,15 @@ import (
 	"testing"
 )
 
+func testBackend(t *testing.T) *backend {
+	t.Helper()
+	b, err := newBackend("127.0.0.0/8,::1/128")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
 func get(t *testing.T, h http.Handler, path string) *httptest.ResponseRecorder {
 	t.Helper()
 	w := httptest.NewRecorder()
@@ -17,11 +26,11 @@ func get(t *testing.T, h http.Handler, path string) *httptest.ResponseRecorder {
 }
 
 func TestRoutes(t *testing.T) {
-	site, err := newSite("..")
+	site, err := newSite("..", testBackend(t))
 	if err != nil {
 		t.Fatal(err)
 	}
-	h := secure(site)
+	h := site
 	for path, want := range map[string]int{
 		"/":                            200,
 		"/subnet":                      302,
@@ -31,6 +40,9 @@ func TestRoutes(t *testing.T) {
 		"/storage":                     302,
 		"/storage/raid":                200,
 		"/storage/zfs":                 200,
+		"/myip":                        200,
+		"/api/myip":                    200,
+		"/api/nothing":                 404,
 		"/timezones":                   200,
 		"/tools/timezones/places.js":   200,
 		"/tools/subnet/ip.js":          200,
@@ -79,7 +91,7 @@ func makeRoot(t *testing.T, config string) string {
 
 func TestToolCanBeSwitchedOff(t *testing.T) {
 	colours := `"colours":{"accentLight":"#000000","accentDark":"#ffffff"}`
-	on, err := newSite(makeRoot(t, `{"name":"<b>x</b>",`+colours+`,"tools":["demo"]}`))
+	on, err := newSite(makeRoot(t, `{"name":"<b>x</b>",`+colours+`,"tools":["demo"]}`), testBackend(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,7 +101,7 @@ func TestToolCanBeSwitchedOff(t *testing.T) {
 	if strings.Contains(get(t, on, "/").Body.String(), "<b>x</b>") {
 		t.Error("config text was not escaped")
 	}
-	off, err := newSite(makeRoot(t, `{"name":"x",`+colours+`,"tools":[]}`))
+	off, err := newSite(makeRoot(t, `{"name":"x",`+colours+`,"tools":[]}`), testBackend(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -101,7 +113,7 @@ func TestToolCanBeSwitchedOff(t *testing.T) {
 func TestAppsComeFromConfig(t *testing.T) {
 	colours := `"colours":{"accentLight":"#000000","accentDark":"#ffffff"}`
 	home := func(apps string) string {
-		site, err := newSite(makeRoot(t, `{"name":"x",`+colours+`,"apps":[`+apps+`]}`))
+		site, err := newSite(makeRoot(t, `{"name":"x",`+colours+`,"apps":[`+apps+`]}`), testBackend(t))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -124,9 +136,11 @@ func TestBadConfigIsRejected(t *testing.T) {
 		"bad colour":   `{"name":"x","colours":{"accentLight":"red;}","accentDark":"#ffffff"}}`,
 		"unknown tool": `{"name":"x",` + ok + `,"tools":["missing"]}`,
 		"tool path":    `{"name":"x",` + ok + `,"tools":["../web"]}`,
+		"bad host":     `{"name":"x","domain":"example.com; x",` + ok + `}`,
+		"same host":    `{"name":"x","domain":"example.com","ipv4Host":"example.com",` + ok + `}`,
 		"script link":  `{"name":"x",` + ok + `,"links":[{"label":"a","url":"javascript:alert(1)"}]}`,
 	} {
-		if _, err := newSite(makeRoot(t, config)); err == nil {
+		if _, err := newSite(makeRoot(t, config), testBackend(t)); err == nil {
 			t.Errorf("%s: accepted", name)
 		}
 	}

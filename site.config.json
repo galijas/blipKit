@@ -2,6 +2,8 @@
   "name": "Website tools",
   "tagline": "Small tools for networks and servers. No accounts, no tracking.",
   "domain": "example.com",
+  "ipv4Host": "",
+  "ipv6Host": "",
   "colours": { "accentLight": "#0b5cad", "accentDark": "#7db8f5" },
   "tools": ["subnet", "myip", "lookup", "storage", "timezones"],
   "apps": [

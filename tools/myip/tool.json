@@ -2,5 +2,5 @@
   "name": "What's My IP",
   "description": "See the public IPv4 and IPv6 address you are connecting from.",
   "section": "tools",
-  "planned": true
+  "pages": [{ "path": "/myip", "title": "What's My IP" }]
 }

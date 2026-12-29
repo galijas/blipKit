@@ -16,13 +16,17 @@ import (
 // Config mirrors site.config.json, the only file (besides content/) that
 // differs between one site and another.
 type Config struct {
-	Name    string   `json:"name"`
-	Tagline string   `json:"tagline"`
-	Domain  string   `json:"domain"`
-	Colours Colours  `json:"colours"`
-	Tools   []string `json:"tools"` // enabled tools, in homepage order
-	Apps    []App    `json:"apps"`
-	Links   []Link   `json:"links"` // footer links
+	Name    string `json:"name"`
+	Tagline string `json:"tagline"`
+	Domain  string `json:"domain"`
+	// Optional names that exist only in IPv4 (A record) and only in IPv6 (AAAA
+	// record). What's My IP needs them to show both addresses.
+	IPv4Host string   `json:"ipv4Host"`
+	IPv6Host string   `json:"ipv6Host"`
+	Colours  Colours  `json:"colours"`
+	Tools    []string `json:"tools"` // enabled tools, in homepage order
+	Apps     []App    `json:"apps"`
+	Links    []Link   `json:"links"` // footer links
 }
 
 type Colours struct {
@@ -66,6 +70,7 @@ func (t Tool) Path() string {
 
 var (
 	hexColour = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
+	hostName  = regexp.MustCompile(`^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z0-9-]+$`)
 	toolID    = regexp.MustCompile(`^[a-z0-9-]+$`)
 )
 
@@ -102,6 +107,17 @@ func loadConfig(root string) (Config, []Tool, error) {
 	}
 	if c.Name == "" {
 		return c, nil, errors.New("site.config.json: name is empty")
+	}
+	for _, h := range []string{c.Domain, c.IPv4Host, c.IPv6Host} {
+		if h != "" && !hostName.MatchString(h) {
+			return c, nil, fmt.Errorf("site.config.json: %q is not a host name in lower case, such as example.com", h)
+		}
+	}
+	if (c.IPv4Host != "" || c.IPv6Host != "") && c.Domain == "" {
+		return c, nil, errors.New("site.config.json: ipv4Host and ipv6Host also need domain")
+	}
+	if c.Domain != "" && (c.IPv4Host == c.Domain || c.IPv6Host == c.Domain) || c.IPv4Host != "" && c.IPv4Host == c.IPv6Host {
+		return c, nil, errors.New("site.config.json: domain, ipv4Host and ipv6Host must all be different")
 	}
 	for _, colour := range []string{c.Colours.AccentLight, c.Colours.AccentDark} {
 		if !hexColour.MatchString(colour) {
