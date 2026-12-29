@@ -216,18 +216,16 @@ export function outOfStep(rows, ms) {
   return changed.length ? { changed, waiting } : null;
 }
 
-// ---- Date field and calendar ----
+// ---- Dates ----
 
-// '2027-03-05' <-> '05/03/2027'
-export const dateFieldText = (date) => date.split('-').reverse().join('/');
+export const slashDate = (date) => date.split('-').reverse().join('/'); // DD/MM/YYYY
+export const isWeekend = (date) => [0, 6].includes(new Date(date).getUTCDay());
 
-// Day first, whatever the separator: 5/3/2027, 05.03.2027, 05-03-2027.
-// Returns null for anything that is not a real date.
-export function parseDateField(text) {
-  const m = text.trim().match(/^(\d{1,2})\s*[/.\-]\s*(\d{1,2})\s*[/.\-]\s*(\d{4})\.?$/);
-  const date = m && `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-  return isDate(date) ? date : null;
-}
+// The week shown above the grid: one day before the chosen date, five after.
+export const dayStrip = (date) => Array.from({ length: 7 }, (_, i) => addDays(date, i - 1));
+
+// "Dec 29"
+export const monthDay = (date) => `${MONTHS[Number(date.slice(5, 7)) - 1]} ${Number(date.slice(8))}`;
 
 // Same day in another month, or that month's last day if it is shorter.
 export function addMonths(date, n) {

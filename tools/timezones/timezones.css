@@ -9,10 +9,23 @@
 .tz-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
 .tz-line button { min-height: 44px; }
 .tz-date { position: relative; }
-.date-field { position: relative; width: 166px; }
-.date-field input { padding-right: 44px; font-variant-numeric: tabular-nums; display: block; }
-.date-field button { position: absolute; right: 2px; bottom: 2px; min-height: 40px; width: 40px; padding: 0; border-color: transparent; background: none; }
-.date-field svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.tz-label { font-weight: 600; }
+.tz-label .hint { font-weight: 400; margin-left: 6px; font-variant-numeric: tabular-nums; }
+.tz-strip { display: flex; gap: 6px; margin-top: 6px; }
+#days { display: flex; border: 1px solid light-dark(#8b949d, #69727b); border-radius: 6px; }
+#days button { position: relative; flex: 0 1 auto; width: 36px; white-space: nowrap; min-height: 42px; padding: 0; border: 0; border-radius: 0; background: none; font-size: 16px; font-variant-numeric: tabular-nums; }
+#days button + button { border-left: 1px solid var(--line); }
+#days button:first-child { border-radius: 5px 0 0 5px; }
+#days button:last-child { border-radius: 0 5px 5px 0; }
+#days button:hover { background: var(--panel); }
+#days .chosen { flex: none; width: 66px; font-weight: 700; background: var(--edge); box-shadow: inset 0 -3px 0 var(--accent); }
+#days .now { text-decoration: underline; text-underline-offset: 3px; }
+#days .weekend, #calendar .weekend:not(.chosen) { color: var(--bad); }
+#days button:disabled { opacity: .3; cursor: default; }
+.tip { display: none; position: absolute; z-index: 7; top: calc(100% + 5px); left: 50%; translate: -50%; padding: 2px 9px; border-radius: 4px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 400; white-space: nowrap; pointer-events: none; }
+#days button:hover .tip, #days button:focus-visible .tip { display: block; }
+#open-calendar { width: 44px; min-height: 44px; padding: 0; }
+#open-calendar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
 #calendar { position: absolute; z-index: 6; top: 100%; left: 0; margin-top: 4px; padding: 10px; width: 308px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px #0003; }
 .cal-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
 .cal-top button { width: 40px; min-height: 40px; padding: 0; border-color: transparent; }
@@ -87,3 +100,4 @@
 .moving, .moving .tz-head, .moving .tz-grip { cursor: grabbing; }
 #notice { margin: 0 0 12px; padding: 10px 14px; border: 1px solid light-dark(#c9a227, #a8862a); border-radius: 8px; background: var(--work); font-size: 15px; }
 #notice p { margin: 0; max-width: none; }
+.cal-today { width: 100%; margin-top: 6px; }

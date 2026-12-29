@@ -172,12 +172,31 @@ function lengthText(minutes) {
   return [h && `${h} h`, minutes % 60 && `${minutes % 60} min`].filter(Boolean).join(' ');
 }
 
+function drawDays() {
+  const shown = shownDate();
+  const now = today();
+  // The buttons are replaced, so give the focus back to the same day.
+  const focused = $('days').contains(document.activeElement) ? document.activeElement.dataset.date : null;
+  $('full-date').textContent = t.slashDate(shown);
+  $('days').replaceChildren(...t.dayStrip(shown).map((d) => {
+    const weekday = t.dayText(d).slice(0, 3);
+    return el('button', {
+      type: 'button',
+      class: [d === shown && 'chosen', d === now && 'now', t.isWeekend(d) && 'weekend'].filter(Boolean).join(' ') || null,
+      'data-date': d,
+      'aria-label': t.dayText(d) + (d === now ? ', today' : ''),
+      'aria-pressed': String(d === shown),
+      disabled: !t.isDate(d),
+      onclick: () => setDate(d),
+    }, d === shown ? t.monthDay(d) : Number(d.slice(8)),
+    el('span', { class: 'tip', 'aria-hidden': 'true' }, d === now ? `${weekday} / Today` : weekday));
+  }));
+  if (focused) ($('days').querySelector(`[data-date="${focused}"]`) ?? $('days').querySelector('.chosen')).focus();
+}
+
 function draw() {
   day = t.dayHours(home(), shownDate());
-  // Leave the field alone while this same date is being typed in it.
-  if (document.activeElement !== $('date') || t.parseDateField($('date').value) !== shownDate()) {
-    $('date').value = t.dateFieldText(shownDate());
-  }
+  drawDays();
   $('grid').replaceChildren(...rows.map(rowNode));
   drawNotice();
   drawSelection();
@@ -241,7 +260,8 @@ function setDate(next) {
     from = t.toMoment(home(), next, l.hour, l.minute);
     to = from + length;
   }
-  date = next;
+  // Today is not fixed in the link: a saved page opens on the current day.
+  date = next === today() ? null : next;
   changed();
 }
 
@@ -256,12 +276,8 @@ function clearTime() {
   changed();
 }
 
-$('prev').addEventListener('click', () => setDate(t.addDays(shownDate(), -1)));
-$('next').addEventListener('click', () => setDate(t.addDays(shownDate(), 1)));
-$('today').addEventListener('click', () => { setDate(today()); date = null; changed(); });
 datePicker({
-  input: $('date'), button: $('open-calendar'), popup: $('calendar'),
-  get: shownDate, today, pick: setDate, problem: (text) => { $('message').textContent = text; },
+  button: $('open-calendar'), popup: $('calendar'), get: shownDate, today, pick: setDate,
 });
 $('h12').addEventListener('change', () => { save('timezones.h12', h12()); draw(); });
 $('clear').addEventListener('click', clearTime);
@@ -498,5 +514,5 @@ start();
 // Move the "now" line, but not during a drag or while a control that would be
 // redrawn has the focus.
 setInterval(() => {
-  if (!drag && !move && !document.activeElement?.closest('#grid, #chosen, .tz-date')) draw();
+  if (!drag && !move && !document.activeElement?.closest('#grid, #chosen')) draw();
 }, 60000);

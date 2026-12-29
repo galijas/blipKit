@@ -125,11 +125,11 @@ test('dates and zones from outside are checked', () => {
   for (const z of ['Mars/Base', '+02:00', '', '<b>']) assert.equal(t.isZone(z), false, z);
 });
 
-test('the date field reads day first', () => {
-  assert.equal(t.dateFieldText('2027-03-05'), '05/03/2027');
-  for (const s of ['05/03/2027', '5/3/2027', '05.03.2027', '5. 3. 2027.', '05-03-2027', ' 05/03/2027 ']) assert.equal(t.parseDateField(s), '2027-03-05', s);
-  assert.equal(t.parseDateField('29/02/2028'), '2028-02-29');
-  for (const s of ['29/02/2027', '31/04/2027', '03/20/2027', '2027/03/05', '05/03/27', '05/03/1999', '', 'x']) assert.equal(t.parseDateField(s), null, s);
+test('the week above the grid', () => {
+  assert.deepEqual(t.dayStrip('2026-12-29'), ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03']);
+  assert.deepEqual(t.dayStrip('2026-12-29').map(t.isWeekend), [false, false, false, false, false, true, true]);
+  assert.equal(t.monthDay('2026-12-29'), 'Dec 29');
+  assert.equal(t.slashDate('2027-03-05'), '05/03/2027');
 });
 
 test('calendar weeks run from Monday to Sunday', () => {

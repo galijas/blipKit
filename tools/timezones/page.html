@@ -6,16 +6,11 @@
 <input id="add" type="text" role="combobox" aria-expanded="false" aria-controls="found" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Tokyo, Texas, CET or UTC+2">
 <ul id="found" role="listbox" aria-label="Matches" hidden></ul>
 </div>
-<div class="tz-date">
-<label for="date">Date</label>
-<div class="tz-line">
-<button type="button" id="prev" aria-label="Previous day">‹</button>
-<div class="date-field">
-<input id="date" type="text" inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" maxlength="14">
-<button type="button" id="open-calendar" aria-label="Open the calendar" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14v12H3zM3 8.5h14M7 2.5v4M13 2.5v4"/></svg></button>
-</div>
-<button type="button" id="next" aria-label="Next day">›</button>
-<button type="button" id="today">Today</button>
+<div class="tz-date" role="group" aria-labelledby="date-label">
+<div class="tz-label"><span id="date-label">Date</span> <span id="full-date" class="hint"></span></div>
+<div class="tz-strip">
+<div id="days"></div>
+<button type="button" id="open-calendar" aria-label="Pick another date" title="Pick another date" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14v12H3zM3 8.5h14M7 2.5v4M13 2.5v4"/></svg></button>
 </div>
 <div id="calendar" role="dialog" aria-label="Choose a date" hidden></div>
 </div>
