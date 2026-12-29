@@ -244,15 +244,13 @@ $('grid').addEventListener('pointerdown', (e) => {
   // Touch scrolls the grid instead; a tap arrives as a click below.
   if (!cells || e.pointerType !== 'mouse' || e.button !== 0) return;
   e.preventDefault();
-  drag = { cells, first: slotAt(cells, e.clientX), moved: false };
-  choose(wholeHour(drag.first), wholeHour(drag.first) + t.HOUR);
+  drag = { cells, first: slotAt(cells, e.clientX) };
+  choose(drag.first, drag.first + t.HALF);
   drawSelection();
 });
 window.addEventListener('pointermove', (e) => {
   if (!drag) return;
   const slot = slotAt(drag.cells, e.clientX);
-  if (slot === drag.first && !drag.moved) return;
-  drag.moved = true;
   choose(Math.min(slot, drag.first), Math.max(slot, drag.first) + t.HALF);
   drawSelection();
 });
@@ -266,6 +264,7 @@ for (const type of ['pointerup', 'pointercancel']) {
 $('grid').addEventListener('click', (e) => {
   const cells = e.target.closest('.tz-cells');
   if (!cells || e.pointerType === 'mouse') return;
+  // Half an hour is too narrow for a finger, so a tap takes the whole hour.
   const start = wholeHour(slotAt(cells, e.clientX));
   choose(start, start + t.HOUR);
   changed();
