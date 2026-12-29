@@ -148,12 +148,12 @@ export function typeOf(net) {
 }
 
 // Routers usually get the first host address. That is only a habit, so this is
-// a guess. In IPv6 it is the address ending in ::1, since the one before it has
-// a special meaning (RFC 4291). Returns null where a gateway makes no sense: in
-// networks of one or two addresses, and in ranges such as loopback.
+// a guess, for IPv4 networks from /16 to /30. Larger ones are normally split up
+// first, smaller ones have one or two addresses, and IPv6 routers mostly
+// announce themselves. Ranges such as loopback have no gateway either.
 const WITH_GATEWAY = /public|private|provider|documentation/i;
 export function probableGateway(net) {
-  if (net.prefix > BITS[net.v] - 2 || !WITH_GATEWAY.test(typeOf(net))) return null;
+  if (net.v !== 4 || net.prefix < 16 || net.prefix > 30 || !WITH_GATEWAY.test(typeOf(net))) return null;
   return net.first + 1n;
 }
 

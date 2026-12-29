@@ -102,6 +102,13 @@ func toRecord(rr dns.RR) (record, bool) {
 		if r.Host == "" {
 			r.Value = "0 . (accepts no mail)"
 		}
+	case *dns.SRV:
+		// Lowest priority first, then the highest weight, which gets most use.
+		r.Host, r.order = plainName(v.Target), int(v.Priority)<<16+(0xffff-int(v.Weight))
+		r.Value = fmt.Sprintf("%d %d %d %s", v.Priority, v.Weight, v.Port, r.Host)
+		if r.Host == "" {
+			r.Value = fmt.Sprintf("%d %d %d . (service not offered)", v.Priority, v.Weight, v.Port)
+		}
 	case *dns.TXT:
 		r.Value = strings.Join(v.Txt, "") // long texts are stored in pieces
 	case *dns.CAA:
@@ -117,6 +124,10 @@ func toRecord(rr dns.RR) (record, bool) {
 var recordTypes = []uint16{dns.TypeCNAME, dns.TypeA, dns.TypeAAAA, dns.TypeMX, dns.TypeNS, dns.TypeTXT, dns.TypeCAA, dns.TypeSOA}
 
 func (c *dnsClient) domain(ctx context.Context, name string) (dnsInfo, error) {
+	recordTypes := recordTypes
+	if strings.HasPrefix(name, "_") { // a service, such as _sip._tcp.example.com
+		recordTypes = append([]uint16{dns.TypeSRV}, recordTypes...)
+	}
 	answers := make([]*dns.Msg, len(recordTypes))
 	errs := make([]error, len(recordTypes))
 	var wg sync.WaitGroup
@@ -144,8 +155,10 @@ func (c *dnsClient) domain(ctx context.Context, name string) (dnsInfo, error) {
 			owner := plainName(rr.Header().Name)
 			alias = alias || (rr.Header().Rrtype == dns.TypeCNAME && owner == name)
 			// An alias also returns what it points to. Addresses are worth
-			// showing, but the target's mail and text records are not its own.
-			if rr.Header().Rrtype != kind || (owner != name && kind != dns.TypeA && kind != dns.TypeAAAA) {
+			// showing, and so are services, but the target's mail and text
+			// records are not its own.
+			follow := kind == dns.TypeA || kind == dns.TypeAAAA || kind == dns.TypeSRV
+			if rr.Header().Rrtype != kind || (owner != name && !follow) {
 				continue
 			}
 			if r, ok := toRecord(rr); ok {

@@ -143,6 +143,13 @@ async function lookUpIP(id, query) {
 const list = (records, type) => records.filter((r) => r.type === type);
 const links = (records) => lines(records.map((r) => (r.host ? link(r.host) : r.value)));
 
+// An SRV value is "priority weight port host". The lowest priority goes first.
+function serviceLine(r) {
+  if (!r.host) return say('None: this service is not offered');
+  const [priority, weight, port] = r.value.split(' ');
+  return el('span', {}, link(r.host), `:${port}`, aside(`priority ${priority}, weight ${weight}`));
+}
+
 function recordTable(records) {
   // Some resolvers do not pass on how long a record may be kept.
   const ttl = records.every((r) => r.ttl > 0);
@@ -159,25 +166,33 @@ function recordTable(records) {
 }
 
 function lookUpDomain(id, query) {
-  const rows = rowList({ address: 'Addresses', mail: 'Mail servers', ns: 'Name servers', registrar: 'Registrar', created: 'Registered', expires: 'Expires' });
+  // Names such as _sip._tcp.example.com say where a service runs.
+  const service = query.q.startsWith('_');
+  const rows = rowList({ ...(service ? { srv: 'Service (SRV)' } : { address: 'Addresses', mail: 'Mail servers' }), ns: 'Name servers', registrar: 'Registrar', created: 'Registered', expires: 'Expires' });
   const details = el('div');
   const records = el('div');
   result.replaceChildren(heading(query), rows.node, details, records);
 
-  part(id, 'dns', query.q, rows, ['address', 'mail', 'ns'], (d) => {
+  part(id, 'dns', query.q, rows, service ? ['srv', 'ns'] : ['address', 'mail', 'ns'], (d) => {
     if (!d.exists) {
-      rows.set('address', say('This name does not exist in DNS.'));
-      rows.set('mail', null);
+      rows.set(service ? 'srv' : 'address', say('This name does not exist in DNS.'));
+      if (!service) rows.set('mail', null);
       rows.set('ns', null);
       return;
     }
     const unread = (...types) => types.some((t) => d.failed.includes(t));
     const show = (key, found, types, none) => rows.set(key, found.length ? links(found)
       : say(unread(...types) ? 'Could not be read. Try again later.' : none));
-    show('address', [...list(d.records, 'A'), ...list(d.records, 'AAAA')], ['A', 'AAAA'], 'None');
-    const mx = list(d.records, 'MX');
-    if (mx.length && !mx.some((r) => r.host)) rows.set('mail', say('None: this domain accepts no mail'));
-    else show('mail', mx, ['MX'], 'None');
+    if (service) {
+      const srv = list(d.records, 'SRV');
+      if (srv.length) rows.set('srv', lines(srv.map(serviceLine)));
+      else show('srv', srv, ['SRV'], 'None');
+    } else {
+      show('address', [...list(d.records, 'A'), ...list(d.records, 'AAAA')], ['A', 'AAAA'], 'None');
+      const mx = list(d.records, 'MX');
+      if (mx.length && !mx.some((r) => r.host)) rows.set('mail', say('None: this domain accepts no mail'));
+      else show('mail', mx, ['MX'], 'None');
+    }
     show('ns', list(d.records, 'NS'), ['NS'], 'None');
     const elsewhere = d.zone && d.zone !== query.q;
     records.replaceChildren(
@@ -216,20 +231,21 @@ function lookUpDomain(id, query) {
 
 // ---- Question ----
 
-function run() {
-  const text = queryFromHash(location.hash);
-  current += 1;
+function clear() {
+  current += 1; // answers still on their way are ignored
   problem.textContent = '';
   input.removeAttribute('aria-invalid');
+  result.replaceChildren();
+  document.title = title;
+}
+
+function run() {
+  const text = queryFromHash(location.hash);
+  clear();
   input.value = text;
-  if (!text) {
-    result.replaceChildren();
-    document.title = title;
-    return;
-  }
+  if (!text) return;
   const query = readQuery(text);
   if (query.error) {
-    result.replaceChildren();
     showProblem(query.error);
     return;
   }
@@ -246,7 +262,14 @@ function showProblem(text) {
 form.addEventListener('submit', (e) => {
   e.preventDefault();
   const query = readQuery(input.value);
-  if (query.error) { showProblem(query.error); return; }
+  if (query.error) {
+    // Old results under a new question would be misleading. The old link goes
+    // too, but Back still leads to it.
+    if (location.hash) history.pushState(null, '', location.pathname);
+    clear();
+    showProblem(query.error);
+    return;
+  }
   const hash = hashFor(query.shown);
   if (location.hash === hash) run(); // the same question again
   else location.hash = hash; // runs through hashchange, and Back works

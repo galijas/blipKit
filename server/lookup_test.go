@@ -248,6 +248,12 @@ func TestDNSRecords(t *testing.T) {
 		`cdn.example.org. 300 IN TXT "not ours"`,
 		"broken.example.com. 300 IN A 198.51.100.2",
 		"nomail.example.com. 300 IN MX 0 .",
+		"_sip._tcp.example.com. 300 IN SRV 20 0 5060 c.example.com.",
+		"_sip._tcp.example.com. 300 IN SRV 10 5 5060 b.example.com.",
+		"_sip._tcp.example.com. 300 IN SRV 10 60 5061 a.example.com.",
+		"_none._tcp.example.com. 300 IN SRV 0 0 0 .",
+		"_alias._tcp.example.com. 300 IN CNAME _sip._tcp.example.com.",
+		"plain.example.com. 300 IN SRV 1 1 1 a.example.com.",
 	)
 	text := func(name string) string {
 		d, err := c.domain(context.Background(), name)
@@ -266,10 +272,15 @@ func TestDNSRecords(t *testing.T) {
 		// The long text only fits in an answer over TCP.
 		"example.com": "true example.com []\nA 198.51.100.1\nAAAA 2001:db8::1\nMX 10 z.example.com\nMX 20 b.example.com" + zone +
 			"TXT " + strings.Repeat(long, 3) + "\nCAA 0 issue \"ca.example\"\n" + soa,
-		"www.example.com":    "true example.com []\nCNAME cdn.example.org\nA 198.51.100.9" + zone + soa,
-		"broken.example.com": "true example.com [TXT]\nA 198.51.100.2" + zone + soa,
-		"nomail.example.com": "true example.com []\nMX 0 . (accepts no mail)" + zone + soa,
-		"nothing.example":    "false  []",
+		"www.example.com":         "true example.com []\nCNAME cdn.example.org\nA 198.51.100.9" + zone + soa,
+		"broken.example.com":      "true example.com [TXT]\nA 198.51.100.2" + zone + soa,
+		"nomail.example.com":      "true example.com []\nMX 0 . (accepts no mail)" + zone + soa,
+		"_sip._tcp.example.com":   "true example.com []\nSRV 10 60 5061 a.example.com\nSRV 10 5 5060 b.example.com\nSRV 20 0 5060 c.example.com" + zone + soa,
+		"_none._tcp.example.com":  "true example.com []\nSRV 0 0 0 . (service not offered)" + zone + soa,
+		"_alias._tcp.example.com": "true example.com []\nSRV 10 60 5061 a.example.com\nSRV 10 5 5060 b.example.com\nSRV 20 0 5060 c.example.com\nCNAME _sip._tcp.example.com" + zone + soa,
+		// Only names that start with an underscore are asked for services.
+		"plain.example.com": "true example.com []" + zone + soa,
+		"nothing.example":   "false  []",
 	} {
 		if got := text(name); got != want {
 			t.Errorf("%s:\n%s\nwant:\n%s", name, got, want)

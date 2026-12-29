@@ -1,6 +1,7 @@
 package main
 
 import (
+	"html"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -145,6 +146,30 @@ func TestBadConfigIsRejected(t *testing.T) {
 	} {
 		if _, err := newSite(makeRoot(t, config), testBackend(t)); err == nil {
 			t.Errorf("%s: accepted", name)
+		}
+	}
+}
+
+func TestAboutPageSaysWhatUsesTheServer(t *testing.T) {
+	site, err := newSite("..", testBackend(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, tools, err := loadConfig("..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := html.UnescapeString(ask(site, "/about", "203.0.113.5:1", "", "").Body.String())
+	_, rest, ok1 := strings.Cut(page, `<section id="browser">`)
+	browser, server, ok2 := strings.Cut(rest, `<section id="server">`)
+	if !ok1 || !ok2 {
+		t.Fatal("a section is missing")
+	}
+	usesServer := map[string]bool{"myip": true, "lookup": true}
+	for _, tool := range tools {
+		item := "<li>" + tool.Name
+		if strings.Contains(server, item) != usesServer[tool.ID] || strings.Contains(browser, item) == usesServer[tool.ID] {
+			t.Errorf("%s is not listed in the right section", tool.Name)
 		}
 	}
 }
