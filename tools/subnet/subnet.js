@@ -68,15 +68,15 @@ function showCalculate() {
     note,
     el('div', { class: 'head' }, el('p', { class: 'main' }, name), copyButton(name)),
     values([
+      ['Address type', /private/i.test(type) ? el('span', { class: 'private' }, type) : type],
       ['Network', text(net, net.first)],
+      ['Prefix length', `/${net.prefix}`],
+      ['Subnet mask', v4 ? mask : null],
       ['Broadcast', v4 ? (h.broadcast === null ? `None in a /${net.prefix}` : text(net, h.broadcast)) : null],
-      [v4 ? 'Host range' : 'Address range', single ? text(net, h.first) : `${text(net, h.first)} – ${text(net, h.last)}`],
       ['Probable gateway', gateway === null ? null
         : [text(net, gateway), info('Probable gateway', 'Often the first address, but check your network.')]],
       [v4 ? 'Usable hosts' : 'Addresses', hosts],
-      ['Subnet mask', v4 ? mask : null],
-      ['Prefix length', `/${net.prefix}`],
-      ['Address type', /private/i.test(type) ? el('span', { class: 'private' }, type) : type],
+      [v4 ? 'Host range' : 'Address range', single ? text(net, h.first) : `${text(net, h.first)} – ${text(net, h.last)}`],
     ]),
     el('details', { id: 'details' }, el('summary', {}, 'More details'), values([
       ['Address entered', net.addr === net.first ? null : text(net, net.addr)],
