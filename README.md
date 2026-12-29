@@ -1,0 +1,36 @@
+# Website tools
+
+A small self-hosted website with tools for networks and servers. Work in progress: the subnet tools are done; the rest and the install script are coming.
+
+- **Subnet tools:** calculate a network, split it, or turn ranges into CIDRs. IPv4 and IPv6, in your browser.
+- No trackers and no accounts.
+
+## Run it locally
+
+You need [Go](https://go.dev/dl/) 1.27 or newer.
+
+    cd server
+    go run . -root .. -dev
+
+Then open <http://127.0.0.1:8080>. With `-dev`, edits to pages and config show up when you reload.
+
+## Configure
+
+- `site.config.json`: name, tagline, domain, accent colours, enabled tools and their order, apps, footer links. Mistakes stop the server with a message that says what is wrong.
+- `content/`: your own pages. `content/about.html` becomes `/about`. Images in `content/images/` are served under `/images/`.
+
+## Add a tool
+
+Create `tools/<name>/` and add `<name>` to `tools` in `site.config.json`:
+
+- `tool.json`: name, description, section and pages. `"section": "tools"` gives a card, `"own"` a separate homepage section. `"planned": true` lists it as coming soon.
+- `page.html`: the content of the page. Header and footer are added around it.
+- `<name>.js` and `<name>.css`: loaded on the tool's pages. Shared helpers are in `web/ui.js`.
+- `*.test.js`: tests. They are not served.
+
+## Tests
+
+    node --test
+    cd server && go vet ./... && go test ./...
+
+Node.js is only needed for the tests.

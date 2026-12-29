@@ -1,0 +1,109 @@
+package main
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func get(t *testing.T, h http.Handler, path string) *httptest.ResponseRecorder {
+	t.Helper()
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+	return w
+}
+
+func TestRoutes(t *testing.T) {
+	site, err := newSite("..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := secure(site)
+	for path, want := range map[string]int{
+		"/":                            200,
+		"/subnet":                      302,
+		"/subnet/calculate":            200,
+		"/subnet/split":                200,
+		"/subnet/ranges":               200,
+		"/tools/subnet/ip.js":          200,
+		"/tools/subnet/ip.test.js":     404,
+		"/tools/subnet/tool.json":      404,
+		"/tools/subnet/..%2f..%2fx.js": 404,
+		"/web/style.css":               200,
+		"/web/theme.css":               200,
+		"/about":                       200,
+		"/nothing-here":                404,
+		"/site.config.json":            404,
+		"/images/.gitkeep":             404,
+		"/images/..%2f..%2fREADME.md":  404,
+		"/%2e%2e%2fsite.config":        404,
+	} {
+		w := get(t, h, path)
+		if w.Code != want {
+			t.Errorf("%s: got %d, want %d", path, w.Code, want)
+		}
+		if w.Header().Get("Content-Security-Policy") == "" {
+			t.Errorf("%s: no security policy", path)
+		}
+	}
+}
+
+// makeRoot copies web/ and writes the given config and one small tool.
+func makeRoot(t *testing.T, config string) string {
+	t.Helper()
+	root := t.TempDir()
+	if err := os.CopyFS(filepath.Join(root, "web"), os.DirFS("../web")); err != nil {
+		t.Fatal(err)
+	}
+	write := func(name, text string) {
+		p := filepath.Join(root, name)
+		os.MkdirAll(filepath.Dir(p), 0o755)
+		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("site.config.json", config)
+	write("tools/demo/tool.json", `{"name":"Demo","description":"d","section":"tools","pages":[{"path":"/demo","title":"Demo"}]}`)
+	write("tools/demo/page.html", "<h1>Demo</h1>")
+	return root
+}
+
+func TestToolCanBeSwitchedOff(t *testing.T) {
+	colours := `"colours":{"accentLight":"#000000","accentDark":"#ffffff"}`
+	on, err := newSite(makeRoot(t, `{"name":"<b>x</b>",`+colours+`,"tools":["demo"]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c := get(t, on, "/demo").Code; c != 200 {
+		t.Errorf("enabled tool: got %d", c)
+	}
+	if strings.Contains(get(t, on, "/").Body.String(), "<b>x</b>") {
+		t.Error("config text was not escaped")
+	}
+	off, err := newSite(makeRoot(t, `{"name":"x",`+colours+`,"tools":[]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c := get(t, off, "/demo").Code; c != 404 {
+		t.Errorf("disabled tool: got %d", c)
+	}
+}
+
+func TestBadConfigIsRejected(t *testing.T) {
+	ok := `"colours":{"accentLight":"#000000","accentDark":"#ffffff"}`
+	for name, config := range map[string]string{
+		"typo":         `{"name":"x","nmae":"y",` + ok + `}`,
+		"no name":      `{` + ok + `}`,
+		"bad colour":   `{"name":"x","colours":{"accentLight":"red;}","accentDark":"#ffffff"}}`,
+		"unknown tool": `{"name":"x",` + ok + `,"tools":["missing"]}`,
+		"tool path":    `{"name":"x",` + ok + `,"tools":["../web"]}`,
+		"script link":  `{"name":"x",` + ok + `,"links":[{"label":"a","url":"javascript:alert(1)"}]}`,
+	} {
+		if _, err := newSite(makeRoot(t, config)); err == nil {
+			t.Errorf("%s: accepted", name)
+		}
+	}
+}

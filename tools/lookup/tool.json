@@ -1,0 +1,6 @@
+{
+  "name": "Lookup",
+  "description": "Owner, network and location of an IP address, or DNS and registration of a domain.",
+  "section": "tools",
+  "planned": true
+}

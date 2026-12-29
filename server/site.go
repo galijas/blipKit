@@ -1,0 +1,176 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"html"
+	"html/template"
+	"log"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+)
+
+// view is what the page templates in web/ can use.
+type view struct {
+	Site     Config
+	Title    string // empty on the homepage
+	Desc     string
+	Path     string
+	ToolID   string // set on tool pages; loads that tool's css and js
+	Cards    []Tool
+	Sections []Tool
+	Body     template.HTML
+}
+
+var (
+	contentName = regexp.MustCompile(`^[a-z0-9-]+$`)
+	firstH1     = regexp.MustCompile(`(?is)<h1[^>]*>(.*?)</h1>`)
+	anyTag      = regexp.MustCompile(`<[^>]*>`)
+)
+
+// newSite builds the handler for one loaded configuration.
+func newSite(root string) (http.Handler, error) {
+	cfg, tools, err := loadConfig(root)
+	if err != nil {
+		return nil, err
+	}
+	tpl, err := template.ParseFiles(
+		filepath.Join(root, "web/layout.html"), filepath.Join(root, "web/home.html"))
+	if err != nil {
+		return nil, err
+	}
+	base := view{Site: cfg, Desc: cfg.Tagline}
+	for _, t := range tools {
+		if t.Section == "own" {
+			base.Sections = append(base.Sections, t)
+		} else {
+			base.Cards = append(base.Cards, t)
+		}
+	}
+
+	render := func(w http.ResponseWriter, status int, v view) {
+		var out bytes.Buffer
+		if err := tpl.ExecuteTemplate(&out, "layout.html", v); err != nil {
+			log.Print(err)
+			http.Error(w, "Internal error", http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(status)
+		w.Write(out.Bytes())
+	}
+	notFound := func(w http.ResponseWriter) {
+		v := base
+		v.Title = "Page not found"
+		v.Body = `<h1>Page not found</h1><p>There is nothing at this address. <a href="/">Go to the homepage</a>.</p>`
+		render(w, http.StatusNotFound, v)
+	}
+
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+		var body bytes.Buffer
+		if err := tpl.ExecuteTemplate(&body, "home.html", base); err != nil {
+			log.Print(err)
+			http.Error(w, "Internal error", http.StatusInternalServerError)
+			return
+		}
+		v := base
+		v.Path = "/"
+		v.Body = template.HTML(body.String())
+		render(w, http.StatusOK, v)
+	})
+
+	for _, t := range tools {
+		if t.Planned {
+			continue
+		}
+		// page.html is our own trusted file, never visitor input.
+		body, err := os.ReadFile(filepath.Join(root, "tools", t.ID, "page.html"))
+		if err != nil {
+			return nil, err
+		}
+		for _, p := range t.Pages {
+			v := base
+			v.Title, v.Desc, v.Path, v.ToolID = p.Title, t.Description, p.Path, t.ID
+			v.Body = template.HTML(body)
+			mux.HandleFunc("GET "+p.Path, func(w http.ResponseWriter, r *http.Request) {
+				render(w, http.StatusOK, v)
+			})
+		}
+		// /subnet leads to /subnet/calculate.
+		if short := "/" + t.ID; t.Path() != short {
+			mux.Handle("GET "+short, http.RedirectHandler(t.Path(), http.StatusFound))
+		}
+		// Only css and js are public: not tests, tool.json or page.html.
+		mux.HandleFunc("GET /tools/"+t.ID+"/{file}", func(w http.ResponseWriter, r *http.Request) {
+			f := r.PathValue("file")
+			ext := filepath.Ext(f)
+			if (ext != ".js" && ext != ".css") || strings.HasSuffix(f, ".test.js") || strings.ContainsAny(f, `/\`) {
+				notFound(w)
+				return
+			}
+			http.ServeFile(w, r, filepath.Join(root, "tools", t.ID, f))
+		})
+	}
+
+	for _, f := range []string{"style.css", "ui.js", "icon.svg"} {
+		mux.HandleFunc("GET /web/"+f, func(w http.ResponseWriter, r *http.Request) {
+			http.ServeFile(w, r, filepath.Join(root, "web", f))
+		})
+	}
+	// The accent colours come from the config, so they get a small generated file.
+	mux.HandleFunc("GET /web/theme.css", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		fmt.Fprintf(w, ":root{--accent:light-dark(%s,%s)}\n", cfg.Colours.AccentLight, cfg.Colours.AccentDark)
+	})
+	mux.HandleFunc("GET /images/{file}", func(w http.ResponseWriter, r *http.Request) {
+		f := r.PathValue("file")
+		if strings.HasPrefix(f, ".") || strings.ContainsAny(f, `/\`) {
+			notFound(w)
+			return
+		}
+		http.ServeFile(w, r, filepath.Join(root, "content/images", f))
+	})
+
+	// Everything else: content/about.html is served as /about.
+	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
+		name := strings.TrimPrefix(r.URL.Path, "/")
+		if !contentName.MatchString(name) {
+			notFound(w)
+			return
+		}
+		body, err := os.ReadFile(filepath.Join(root, "content", name+".html"))
+		if err != nil {
+			notFound(w)
+			return
+		}
+		v := base
+		v.Path = r.URL.Path
+		v.Title = name
+		if m := firstH1.FindSubmatch(body); m != nil {
+			v.Title = html.UnescapeString(anyTag.ReplaceAllString(string(m[1]), ""))
+		}
+		v.Body = template.HTML(body)
+		render(w, http.StatusOK, v)
+	})
+	return mux, nil
+}
+
+// secure adds the same protective headers to every response. The content
+// security policy lets the browser load and call this site only.
+func secure(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "no-referrer")
+		// Browsers may keep files but must ask whether they changed, so an
+		// update shows up straight away.
+		h.Set("Cache-Control", "no-cache")
+		next.ServeHTTP(w, r)
+	})
+}

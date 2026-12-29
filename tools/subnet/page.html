@@ -1,0 +1,31 @@
+<h1>Subnet tools</h1>
+<nav class="tabs" aria-label="Subnet tools">
+<a href="/subnet/calculate">Calculate</a>
+<a href="/subnet/split">Split</a>
+<a href="/subnet/ranges">Ranges</a>
+</nav>
+
+<label for="q" id="q-label">IP address or network</label>
+<textarea id="q" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="q-hint"></textarea>
+<p class="hint" id="q-hint"></p>
+
+<div id="split-options" hidden>
+<fieldset>
+<legend>Split into</legend>
+<label><input type="radio" name="mode" value="equal" checked>Equal subnets</label>
+<label><input type="radio" name="mode" value="hosts">Subnets by host count (VLSM)</label>
+</fieldset>
+<div id="equal-options">
+<label for="prefix">Subnet size (number of subnets, addresses in each)</label>
+<select id="prefix"></select>
+</div>
+<div id="hosts-options" hidden>
+<label for="hosts">Hosts needed</label>
+<textarea id="hosts" rows="4" spellcheck="false" aria-describedby="hosts-hint"></textarea>
+<p class="hint" id="hosts-hint">One subnet per line: a number of hosts, with a name in front if you like.</p>
+<label class="check" id="p31-label"><input type="checkbox" id="p31">Use /31 for links with one or two hosts</label>
+</div>
+</div>
+
+<div id="result" aria-live="polite"></div>
+<noscript><p>These tools run in your browser and need JavaScript.</p></noscript>

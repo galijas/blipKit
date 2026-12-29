@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>{{if .Title}}{{.Title}} · {{end}}{{.Site.Name}}</title>
+<meta name="description" content="{{.Desc}}">
+<link rel="icon" href="/web/icon.svg">
+<link rel="stylesheet" href="/web/theme.css">
+<link rel="stylesheet" href="/web/style.css">
+{{- if .ToolID}}
+<link rel="stylesheet" href="/tools/{{.ToolID}}/{{.ToolID}}.css">
+<script type="module" src="/tools/{{.ToolID}}/{{.ToolID}}.js"></script>
+{{- end}}
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="/">{{.Site.Name}}</a>
+<nav aria-label="Main">
+{{- if .Cards}}<a href="/#tools">Tools</a>{{end}}
+{{- range .Sections}}<a href="/#{{.ID}}">{{.Name}}</a>{{end}}
+{{- if .Site.Apps}}<a href="/#apps">Apps</a>{{end -}}
+</nav>
+</div></header>
+<main class="wrap">
+{{.Body}}
+</main>
+<footer><div class="wrap">
+<span>{{.Site.Name}}</span>
+{{- range .Site.Links}}<a href="{{.URL}}">{{.Label}}</a>{{end}}
+</div></footer>
+</body>
+</html>

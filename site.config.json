@@ -1,0 +1,21 @@
+{
+  "name": "Website tools",
+  "tagline": "Small tools for networks and servers. No accounts, no tracking.",
+  "domain": "example.com",
+  "colours": { "accentLight": "#0b5cad", "accentDark": "#7db8f5" },
+  "tools": ["subnet", "myip", "lookup", "storage", "timezones"],
+  "apps": [
+    {
+      "name": "blipSIP",
+      "description": "Lightweight SIP softphone for testing. Run one phone or many side by side.",
+      "homepage": "https://github.com/galijas/blipSIP",
+      "downloads": [
+        { "label": "Windows installer", "url": "https://github.com/galijas/blipSIP/releases/latest/download/blipSIP-windows-setup.exe" },
+        { "label": "Windows portable", "url": "https://github.com/galijas/blipSIP/releases/latest/download/blipSIP-windows-portable.zip" },
+        { "label": "Ubuntu .deb", "url": "https://github.com/galijas/blipSIP/releases/latest/download/blipsip_amd64.deb" },
+        { "label": "Linux AppImage", "url": "https://github.com/galijas/blipSIP/releases/latest/download/blipSIP-x86_64.AppImage" }
+      ]
+    }
+  ],
+  "links": [{ "label": "About", "url": "/about" }]
+}

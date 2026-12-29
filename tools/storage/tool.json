@@ -1,0 +1,6 @@
+{
+  "name": "RAID and ZFS capacity",
+  "description": "Usable space and failure tolerance for a set of disks.",
+  "section": "tools",
+  "planned": true
+}
