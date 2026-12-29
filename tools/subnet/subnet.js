@@ -295,6 +295,7 @@ for (const a of document.querySelectorAll('.tabs a')) {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; // new tab or window
     e.preventDefault();
     clearTimeout(timer);
+    history.replaceState(null, '', urlFor(tab)); // so that Back returns to what was just typed
     tab = a.pathname.split('/').at(-1);
     shown = PAGE;
     history.pushState(null, '', urlFor(tab));

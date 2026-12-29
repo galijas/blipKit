@@ -1,0 +1,12 @@
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 182px), 1fr)); gap: 16px 20px; align-items: end; }
+.field input, .field select { margin-top: 6px; }
+.with-unit { display: flex; gap: 6px; }
+.with-unit select { width: 84px; flex: none; }
+.hint { margin: 10px 0 0; }
+#result { margin-top: 28px; }
+#result h2 { margin: 0; }
+.main { font-size: 32px; font-weight: 700; line-height: 1.2; margin: 2px 0 14px; font-variant-numeric: tabular-nums; }
+.main small { font-size: 19px; font-weight: 400; color: var(--soft); }
+#result .values dd { font-family: inherit; font-size: 16px; }
+#result td { font-family: inherit; font-size: 16px; font-variant-numeric: tabular-nums; }
+#result p.hint { margin-top: 12px; }

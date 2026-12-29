@@ -1,0 +1,39 @@
+<h1>RAID and ZFS capacity</h1>
+<nav class="tabs" aria-label="Calculator">
+<a href="/storage/raid">RAID</a>
+<a href="/storage/zfs">ZFS</a>
+</nav>
+
+<div class="fields">
+<div class="field">
+<label for="disks">Number of disks</label>
+<input id="disks" type="text" inputmode="numeric" autocomplete="off" placeholder="8">
+</div>
+<div class="field">
+<label for="size">Size of each disk</label>
+<div class="with-unit">
+<input id="size" type="text" inputmode="decimal" autocomplete="off" placeholder="4" aria-describedby="size-hint">
+<select id="unit" aria-label="Unit"><option>TB</option><option>GB</option><option>TiB</option></select>
+</div>
+</div>
+<div class="field" data-tab="raid">
+<label for="level">RAID level</label>
+<select id="level"></select>
+</div>
+<div class="field" data-tab="zfs">
+<label for="layout">Layout</label>
+<select id="layout"></select>
+</div>
+<div class="field" data-tab="zfs" id="width-field">
+<label for="width">Disks per vdev</label>
+<input id="width" type="text" inputmode="numeric" autocomplete="off">
+</div>
+<div class="field">
+<label for="spares">Hot spares</label>
+<input id="spares" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+</div>
+</div>
+<p class="hint" id="size-hint">Use the size printed on the disk. If they differ, enter the smallest: the extra space on larger disks is normally not used.</p>
+
+<div id="result" aria-live="polite"></div>
+<noscript><p>This calculator runs in your browser and needs JavaScript.</p></noscript>
