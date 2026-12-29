@@ -1,6 +1,6 @@
 {
-  "name": "Time zone planner",
+  "name": "Time Zone Planner",
   "description": "Compare cities and time zones hour by hour, pick a time that suits everyone, and share it as a link.",
   "section": "own",
-  "pages": [{ "path": "/timezones", "title": "Time zone planner" }]
+  "pages": [{ "path": "/timezones", "title": "Time Zone Planner" }]
 }

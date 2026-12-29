@@ -38,6 +38,7 @@ func TestRoutes(t *testing.T) {
 		"/tools/subnet/tool.json":      404,
 		"/tools/subnet/..%2f..%2fx.js": 404,
 		"/web/style.css":               200,
+		"/web/theme.js":                200,
 		"/web/theme.css":               200,
 		"/about":                       200,
 		"/nothing-here":                404,

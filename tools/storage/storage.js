@@ -5,7 +5,7 @@ import { el, table, values } from '/web/ui.js';
 
 const $ = (id) => document.getElementById(id);
 const FIELDS = ['disks', 'size', 'unit', 'spares', 'level', 'layout', 'width'];
-const TITLES = { raid: 'RAID calculator', zfs: 'ZFS calculator' };
+const TITLES = { raid: 'RAID Calculator', zfs: 'ZFS Calculator' };
 const siteName = document.title.split(' · ').at(-1);
 let tab;
 

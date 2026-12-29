@@ -10,21 +10,21 @@ const PAGE = 256; // rows shown at a time in long lists
 
 const tabs = {
   calculate: {
-    title: 'Subnet calculator',
+    title: 'Subnet Calculator',
     label: 'IP address or network',
     example: '192.0.2.10/26',
     hint: 'IPv4 or IPv6, such as 192.0.2.10/26, 192.0.2.10 255.255.255.192 or 2001:db8::/48.',
     show: showCalculate,
   },
   split: {
-    title: 'Split a network',
+    title: 'Split a Network',
     label: 'Network to split',
     example: '192.0.2.0/24',
     hint: 'IPv4 or IPv6, such as 192.0.2.0/24.',
     show: showSplit,
   },
   ranges: {
-    title: 'IP ranges and CIDRs',
+    title: 'IP Ranges and CIDRs',
     label: 'Ranges, networks and addresses',
     example: '192.0.2.10 - 192.0.2.99\n198.51.100.0/24',
     hint: 'One per line, such as 192.0.2.10 - 192.0.2.99, 192.0.2.10-99 or 198.51.100.0/24. They are merged into the shortest list.',

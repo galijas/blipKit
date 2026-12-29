@@ -1,10 +1,10 @@
 {
-  "name": "Subnet tools",
+  "name": "Subnet Tools",
   "description": "Calculate a network, split it into subnets, or turn ranges into CIDRs. IPv4 and IPv6.",
   "section": "tools",
   "pages": [
-    { "path": "/subnet/calculate", "title": "Subnet calculator" },
-    { "path": "/subnet/split", "title": "Split a network" },
-    { "path": "/subnet/ranges", "title": "IP ranges and CIDRs" }
+    { "path": "/subnet/calculate", "title": "Subnet Calculator" },
+    { "path": "/subnet/split", "title": "Split a Network" },
+    { "path": "/subnet/ranges", "title": "IP Ranges and CIDRs" }
   ]
 }

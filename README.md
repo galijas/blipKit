@@ -1,9 +1,9 @@
 # Website tools
 
-A small self-hosted website with tools for networks and servers. Work in progress: the subnet tools, the time zone planner and the RAID/ZFS calculator are done; the rest and the install script are coming.
+A small self-hosted website with tools for networks and servers. Work in progress: the subnet tools, the time zone planner and the RAID/ZFS Calculator are done; the rest and the install script are coming.
 
-- **Subnet tools:** calculate a network, split it, or turn ranges into CIDRs. IPv4 and IPv6, in your browser: the input stays after the `#` in the URL, which is never sent to the server.
-- **Time zone planner:** compare cities and time zones hour by hour, pick a time and share it as a link. Runs in your browser.
+- **Subnet Tools:** calculate a network, split it, or turn ranges into CIDRs. IPv4 and IPv6, in your browser: the input stays after the `#` in the URL, which is never sent to the server.
+- **Time Zone Planner:** compare cities and time zones hour by hour, pick a time and share it as a link. Runs in your browser.
 - **RAID & ZFS Calculator:** usable space and failure tolerance for RAID 0, 1, 5, 6 and 10, and for ZFS mirrors, RAIDZ1-3 and stripes.
 - No trackers and no accounts.
 
