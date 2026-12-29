@@ -153,6 +153,28 @@ export function reverseName(v, n) {
   return [...expand6(n).replaceAll(':', '')].reverse().join('.') + '.ip6.arpa';
 }
 
+// Reverse DNS zones that hold the PTR records of a network.
+//
+// Zones are cut at dots: every 8 bits in IPv4, every 4 bits in IPv6. A prefix
+// in between needs several zones, one for each network at the next cut.
+// Networks smaller than an IPv4 /24 or IPv6 /124 sit inside one zone that they
+// share with their neighbours (shared: true). For an IPv4 /25 to /31, classless
+// is the zone a provider can delegate to you instead (RFC 2317).
+export function reverseZones(net) {
+  const [step, longest] = net.v === 4 ? [8, 24] : [4, 124];
+  const name = ({ first, prefix }) => {
+    const labels = reverseName(net.v, first).split('.');
+    return labels.slice((BITS[net.v] - prefix) / step).join('.');
+  };
+  if (net.prefix > longest) {
+    const zone = name(makeNetwork(net.v, net.first, longest));
+    const classless = net.v === 4 && net.prefix < 32 ? `${net.first & 255n}/${net.prefix}.${zone}` : null;
+    return { zones: [zone], shared: true, classless };
+  }
+  const cut = Math.ceil(net.prefix / step) * step;
+  return { zones: splitEqual(net, cut, 128).subnets.map(name), shared: false, classless: null };
+}
+
 // ---- Split ----
 
 // Returns up to `limit` of the equal subnets, and how many there are in total.

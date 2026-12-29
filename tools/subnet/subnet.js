@@ -1,27 +1,32 @@
 // Page code for the subnet tabs. The maths is in ip.js.
 import * as ip from './ip.js';
+import { stateUrl, readHash } from './state.js';
+import { equalRows, hostRows } from './rows.js';
+import { toCsv, toTsv } from './export.js';
 import { el, values, table, copyButton, count } from '/web/ui.js';
 
 const $ = (id) => document.getElementById(id);
 const PAGE = 256; // rows shown at a time in long lists
-const EXAMPLE = '192.0.2.10/26';
 
 const tabs = {
   calculate: {
     title: 'Subnet calculator',
     label: 'IP address or network',
+    example: '192.0.2.10/26',
     hint: 'IPv4 or IPv6, such as 192.0.2.10/26, 192.0.2.10 255.255.255.192 or 2001:db8::/48.',
     show: showCalculate,
   },
   split: {
     title: 'Split a network',
     label: 'Network to split',
+    example: '192.0.2.0/24',
     hint: 'IPv4 or IPv6, such as 192.0.2.0/24.',
     show: showSplit,
   },
   ranges: {
     title: 'IP ranges and CIDRs',
     label: 'Ranges, networks and addresses',
+    example: '192.0.2.10 - 192.0.2.99\n198.51.100.0/24',
     hint: 'One per line, such as 192.0.2.10 - 192.0.2.99, 192.0.2.10-99 or 198.51.100.0/24. They are merged into the shortest list.',
     show: showRanges,
   },
@@ -77,11 +82,25 @@ function showCalculate() {
       ['Written in full', v4 ? null : ip.expand6(net.addr)],
       ['/64 networks', !v4 && net.prefix < 64 ? count(1n << BigInt(64 - net.prefix)) : null],
       ['Reverse DNS name', ip.reverseName(net.v, net.addr)],
+      ...zoneRows(net),
       ['Address in hex', '0x' + net.addr.toString(16).padStart(v4 ? 8 : 32, '0')],
       ['Address as number', net.addr.toString()],
       ['Address in binary', v4 ? binary(net.addr) : null],
       ['Mask in binary', v4 ? binary(ip.maskOf(4, net.prefix)) : null],
     ])),
+  ];
+}
+
+function zoneRows(net) {
+  const { zones, shared, classless } = ip.reverseZones(net);
+  const list = zones.map((z) => el('div', {}, z));
+  const label = zones.length === 1 ? 'Reverse DNS zone' : 'Reverse DNS zones';
+  if (shared) list.push(el('div', { class: 'hint' }, `Shared with the rest of the /${net.v === 4 ? 24 : 124}`));
+  return [
+    [label, zones.length <= 8 ? list
+      : el('details', { class: 'zones' }, el('summary', {}, `${zones.length} zones: ${zones[0]} to ${zones.at(-1)}`),
+        copyButton(zones.join('\n'), 'Copy all'), list)],
+    ['Delegated zone', classless && [el('div', {}, classless), el('div', { class: 'hint' }, 'If your provider delegates just this block (RFC 2317). Some use a different name.')]],
   ];
 }
 
@@ -92,6 +111,7 @@ let wantedPrefix = null; // kept while the network is changed or half typed
 
 function fillPrefixes(net) {
   const key = `${net.v}/${net.prefix}`;
+  $('prefix').disabled = false;
   if (optionsFor !== key) {
     optionsFor = key;
     $('prefix').replaceChildren(...Array.from({ length: ip.BITS[net.v] - net.prefix }, (_, i) => {
@@ -115,7 +135,7 @@ function showSplit() {
   $('p31-label').hidden = net.v === 6;
   if (net.prefix === ip.BITS[net.v]) throw new Error(`${ip.formatNetwork(net)} is a single address, so it cannot be split. Add a prefix length such as /24.`);
   fillPrefixes(net);
-  const byHosts = document.querySelector('[name=mode]:checked').value === 'hosts';
+  const byHosts = mode() === 'hosts';
   return [note, ...(byHosts ? splitByHosts(net) : splitEqual(net))];
 }
 
@@ -125,7 +145,7 @@ function splitEqual(net) {
   const part = total > BigInt(subnets.length);
   return [
     el('div', { class: 'head' }, el('h2', {}, `${count(total)} × /${prefix} in ${ip.formatNetwork(net)}`),
-      copyButton(subnets.map(ip.formatNetwork).join('\n'), part ? `Copy first ${count(subnets.length)}` : 'Copy all')),
+      copyButtons(equalRows(subnets), part ? `Copy first ${count(subnets.length)}` : null)),
     table([{ name: 'Subnet' }, { name: net.v === 4 ? 'Host range' : 'Address range' }, { name: net.v === 4 ? 'Hosts' : 'Addresses', num: true }],
       subnets.map((s) => [ip.formatNetwork(s), range(s), net.v === 4 ? count(ip.hostRange(s).count) : sizeText(6, prefix)])),
     part && moreButton(),
@@ -133,11 +153,16 @@ function splitEqual(net) {
   ];
 }
 
+const copyButtons = (rows, part) => [
+  copyButton(toTsv(rows), part ?? 'Copy all'),
+  copyButton(toCsv(rows), part ? `${part} as CSV` : 'Copy as CSV'),
+];
+
 const moreButton = () => el('button', { type: 'button', class: 'more', onclick: () => { shown += PAGE; update(); } }, `Show ${PAGE} more`);
 
 function splitByHosts(net) {
   const wants = ip.parseHostList($('hosts').value);
-  if (!wants.length) throw new Error('Enter at least one number of hosts');
+  if (!wants.length) return [el('p', { class: 'hint' }, 'Enter the hosts needed to see the subnets.')];
   if (wants.length > 2000) throw new Error('Enter at most 2,000 subnets');
   const r = ip.splitByHosts(net, wants, $('p31').checked);
   const named = wants.some((w) => w.name);
@@ -146,7 +171,7 @@ function splitByHosts(net) {
   return [
     r.missing.length > 0 && el('p', { class: 'error' }, `Not enough space in ${ip.formatNetwork(net)} for: ${r.missing.map(label).join(', ')}.`),
     r.placed.length > 0 && el('div', { class: 'head' }, el('h2', {}, `Subnets in ${ip.formatNetwork(net)}`),
-      copyButton(r.placed.map((p) => [p.name, ip.formatNetwork(p.net)].filter(Boolean).join('\t')).join('\n'), 'Copy all')),
+      copyButtons(hostRows(r.placed))),
     r.placed.length > 0 && table(
       [...(named ? [{ name: 'Name', text: true }] : []), { name: 'Subnet' }, { name: net.v === 4 ? 'Host range' : 'Address range' }, { name: 'Needed', num: true }, { name: 'Available', num: true }],
       r.placed.map((p) => [...(named ? [p.name] : []), ip.formatNetwork(p.net), range(p.net), count(p.hosts), count(ip.hostRange(p.net).count)])),
@@ -163,7 +188,6 @@ function splitByHosts(net) {
 
 function showRanges() {
   const all = lines();
-  if (!all.length) throw new Error('Enter at least one range, network or address');
   if (all.length > 5000) throw new Error('Enter at most 5,000 lines');
   const ranges = [];
   const errors = [];
@@ -201,30 +225,28 @@ function showRanges() {
 
 // ---- Page state ----
 
-// The input and options are kept in the URL, so any result can be shared.
-function urlFor(name) {
-  const p = new URLSearchParams();
-  if ($('q').value.trim()) p.set('q', $('q').value.trim());
-  if (document.querySelector('[name=mode]:checked').value === 'hosts') p.set('mode', 'hosts');
-  if (wantedPrefix) p.set('prefix', wantedPrefix);
-  if ($('hosts').value.trim() !== HOSTS) p.set('hosts', $('hosts').value.trim());
-  if ($('p31').checked) p.set('p31', '1');
-  // Keep / and : readable; they are allowed in a query.
-  const query = p.toString().replaceAll('%2F', '/').replaceAll('%3A', ':');
-  return `/subnet/${name}${query ? '?' + query : ''}`;
-}
+const mode = () => document.querySelector('[name=mode]:checked').value;
 
-const HOSTS = 'Office 28\nPhones 12\nRouter link 2';
+const urlFor = (name) => stateUrl(name, {
+  q: $('q').value, mode: mode(), prefix: wantedPrefix, hosts: $('hosts').value, p31: $('p31').checked,
+});
 
 function readUrl() {
-  const p = new URLSearchParams(location.search);
+  const s = readHash(location.hash);
   tab = location.pathname.split('/').at(-1);
   if (!tabs[tab]) tab = 'calculate';
-  $('q').value = p.get('q') ?? EXAMPLE;
-  $('hosts').value = p.get('hosts') ?? HOSTS;
-  $('p31').checked = p.get('p31') === '1';
-  wantedPrefix = Number(p.get('prefix')) || null;
-  document.querySelector(`[name=mode][value=${p.get('mode') === 'hosts' ? 'hosts' : 'equal'}]`).checked = true;
+  $('q').value = s.q;
+  $('hosts').value = s.hosts;
+  $('p31').checked = s.p31;
+  wantedPrefix = s.prefix;
+  document.querySelector(`[name=mode][value=${s.mode}]`).checked = true;
+}
+
+function noInput() {
+  optionsFor = '';
+  $('prefix').replaceChildren(el('option', {}, 'Enter a network first'));
+  $('prefix').disabled = true;
+  return [];
 }
 
 function update() {
@@ -232,15 +254,17 @@ function update() {
   document.title = `${t.title} · ${siteName}`;
   $('q-label').textContent = t.label;
   $('q-hint').textContent = t.hint;
+  $('q').placeholder = t.example;
   $('q').rows = tab === 'ranges' ? 5 : 1;
   $('split-options').hidden = tab !== 'split';
-  const byHosts = document.querySelector('[name=mode]:checked').value === 'hosts';
+  const byHosts = mode() === 'hosts';
   $('equal-options').hidden = byHosts;
   $('hosts-options').hidden = !byHosts;
 
   const open = $('details')?.open; // stay open while typing
   let content;
-  try { content = t.show(); } catch (e) { content = [el('p', { class: 'error' }, e.message)]; }
+  // Nothing is calculated until something is entered.
+  try { content = $('q').value.trim() ? t.show() : noInput(); } catch (e) { content = [el('p', { class: 'error' }, e.message)]; }
   $('result').replaceChildren(...content.filter(Boolean));
   if (open && $('details')) $('details').open = true;
 
@@ -258,16 +282,13 @@ function changed() {
   update();
   clearTimeout(timer);
   timer = setTimeout(() => {
-    const url = urlFor(tab);
-    if (url.length < 4000) history.replaceState(null, '', url);
+    history.replaceState(null, '', urlFor(tab));
   }, 300);
 }
 
 for (const id of ['q', 'hosts', 'p31']) $(id).addEventListener('input', changed);
 for (const r of document.querySelectorAll('[name=mode]')) r.addEventListener('change', changed);
 $('prefix').addEventListener('change', () => { wantedPrefix = Number($('prefix').value); changed(); });
-// The example is replaced by typing: the first click selects all of it.
-$('q').addEventListener('focus', () => { if ($('q').value === EXAMPLE) $('q').select(); });
 
 for (const a of document.querySelectorAll('.tabs a')) {
   a.addEventListener('click', (e) => {
@@ -276,9 +297,7 @@ for (const a of document.querySelectorAll('.tabs a')) {
     clearTimeout(timer);
     tab = a.pathname.split('/').at(-1);
     shown = PAGE;
-    // A very long input stays on the page but does not go in the address.
-    const url = urlFor(tab);
-    history.pushState(null, '', url.length < 4000 ? url : `/subnet/${tab}`);
+    history.pushState(null, '', urlFor(tab));
     update();
   });
 }

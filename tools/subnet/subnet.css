@@ -18,3 +18,8 @@ fieldset label, .check { font-weight: 400; }
 #result .head h2 { margin: 0; }
 .more { margin-top: 14px; }
 #result .main { margin: 0; }
+textarea::placeholder { color: var(--soft); opacity: .75; }
+dd .hint { font-family: system-ui, sans-serif; margin: 0; }
+.zones { margin: 0; }
+.zones summary { font-weight: 400; padding: 0; }
+.zones button { margin-block: 8px; }

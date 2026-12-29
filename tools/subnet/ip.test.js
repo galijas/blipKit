@@ -75,6 +75,36 @@ test('reverse DNS names', () => {
     '1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa');
 });
 
+test('reverse DNS zones on a boundary', () => {
+  const zones = (s) => ip.reverseZones(net(s));
+  for (const [s, zone] of [
+    ['192.0.2.77/24', '2.0.192.in-addr.arpa'], ['172.16.0.0/16', '16.172.in-addr.arpa'], ['10.0.0.0/8', '10.in-addr.arpa'],
+    ['0.0.0.0/0', 'in-addr.arpa'], ['::/0', 'ip6.arpa'],
+    ['2001:db8::/32', '8.b.d.0.1.0.0.2.ip6.arpa'], ['2001:db8:0:1::/64', '1.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa'],
+  ]) assert.deepEqual(zones(s), { zones: [zone], shared: false, classless: null }, s);
+});
+
+test('reverse DNS zones between boundaries', () => {
+  const zones = (s) => ip.reverseZones(net(s)).zones;
+  assert.deepEqual(zones('198.51.100.0/22'), ['100', '101', '102', '103'].map((n) => `${n}.51.198.in-addr.arpa`));
+  const p12 = zones('172.16.0.0/12');
+  assert.deepEqual([p12.length, p12[0], p12.at(-1)], [16, '16.172.in-addr.arpa', '31.172.in-addr.arpa']);
+  assert.equal(zones('10.0.0.0/9').length, 128);
+  assert.equal(zones('128.0.0.0/1').at(-1), '255.in-addr.arpa');
+  assert.deepEqual(zones('2001:db8:0:4::/62'), ['4', '5', '6', '7'].map((n) => `${n}.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa`));
+  assert.equal(zones('2001:db8::/29').length, 8);
+});
+
+test('reverse DNS zones of small networks', () => {
+  const zones = (s) => ip.reverseZones(net(s));
+  const parent = '2.0.192.in-addr.arpa';
+  assert.deepEqual(zones('192.0.2.77/26'), { zones: [parent], shared: true, classless: `64/26.${parent}` });
+  assert.deepEqual(zones('192.0.2.5/31'), { zones: [parent], shared: true, classless: `4/31.${parent}` });
+  assert.deepEqual(zones('192.0.2.5/32'), { zones: [parent], shared: true, classless: null });
+  const v6 = zones('2001:db8::15/127');
+  assert.deepEqual([v6.shared, v6.zones], [true, ['1.' + '0.'.repeat(22) + '8.b.d.0.1.0.0.2.ip6.arpa']]);
+});
+
 test('equal split', () => {
   const r = ip.splitEqual(net('192.0.2.99/24'), 26, 100);
   assert.equal(r.total, 4n);

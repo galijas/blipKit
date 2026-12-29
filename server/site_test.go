@@ -92,6 +92,24 @@ func TestToolCanBeSwitchedOff(t *testing.T) {
 	}
 }
 
+func TestAppsComeFromConfig(t *testing.T) {
+	colours := `"colours":{"accentLight":"#000000","accentDark":"#ffffff"}`
+	home := func(apps string) string {
+		site, err := newSite(makeRoot(t, `{"name":"x",`+colours+`,"apps":[`+apps+`]}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return get(t, site, "/").Body.String()
+	}
+	with := home(`{"name":"My app","downloads":[{"label":"Linux","url":"https://example.com/a.deb"}]}`)
+	if !strings.Contains(with, "My app") || !strings.Contains(with, `href="https://example.com/a.deb"`) {
+		t.Error("the app or its download link is missing")
+	}
+	if strings.Contains(home(""), "#apps") || strings.Contains(home(""), `id="apps"`) {
+		t.Error("the Apps section shows without any apps")
+	}
+}
+
 func TestBadConfigIsRejected(t *testing.T) {
 	ok := `"colours":{"accentLight":"#000000","accentDark":"#ffffff"}`
 	for name, config := range map[string]string{
