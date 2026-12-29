@@ -37,12 +37,12 @@
 .tz-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
 .tz-row { display: flex; align-items: stretch; min-width: max-content; }
 .tz-row + .tz-row { border-top: 1px solid var(--line); }
-.tz-head { flex: 0 0 236px; padding: 8px 6px 8px 12px; display: grid; grid-template-columns: 1fr auto; gap: 0 6px; align-items: center; }
+.tz-head { flex: 0 0 250px; padding: 8px 6px 8px 12px; display: grid; grid-template-columns: 1fr auto; gap: 0 6px; align-items: center; }
 .tz-name { font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 .tz-info { font-size: 13px; color: var(--soft); line-height: 1.35; }
 .tz-info .change { color: var(--bad); }
 .tz-buttons { display: flex; }
-.tz-buttons button { min-height: 32px; width: 32px; padding: 0; border-color: transparent; background: none; color: var(--soft); }
+.tz-buttons button { min-height: 32px; width: 27px; padding: 0; border-color: transparent; background: none; color: var(--soft); }
 .tz-buttons button:hover { color: var(--accent); border-color: var(--line); }
 .tz-buttons svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 /* Must never be narrower than its cells, or the highlight would be misplaced. */
@@ -70,7 +70,7 @@
 
 /* Narrow screens: the name goes above its hours and stays in view while the
    hours scroll sideways. */
-@media (max-width: 1010px) {
+@media (max-width: 1020px) {
   .tz-row { flex-direction: column; width: max-content; }
   .tz-head { position: sticky; left: 0; width: calc(100vw - 42px); flex: none; padding: 8px 8px 6px 12px; }
   .tz-cell { flex: 1 0 38px; }

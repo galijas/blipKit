@@ -71,7 +71,7 @@ function rowNode(row, i) {
     el('div', { class: 'tz-head' },
       el('div', {},
         el('div', { class: 'tz-name' }, row.name),
-        el('div', { class: 'tz-info' }, [t.offsetText(offset), difference].filter(Boolean).join(' · ')),
+        el('div', { class: 'tz-info' }, [...t.zoneNames(row.zone, at), difference].filter(Boolean).join(' · ')),
         el('div', { class: 'tz-info tz-time' }),
         changes && el('div', { class: 'tz-info' }, el('span', { class: 'change' }, 'Clocks change during this day'))),
       el('div', { class: 'tz-buttons' },

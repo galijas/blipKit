@@ -84,9 +84,67 @@ export function offsetText(minutes) {
   return `UTC${minutes === 0 ? '' : sign + Math.floor(abs / 60) + (abs % 60 ? ':' + pad(abs % 60) : '')}`;
 }
 
+// Usual letters for time zones, by the English name the browser gives for a
+// moment, with the offset they stand for in minutes. The letters are shown only
+// if the offset fits. Names without well-known letters are left out.
+const LETTERS = {
+  'Greenwich Mean Time': ['GMT', 0], 'British Summer Time': ['BST', 60], 'Irish Standard Time': ['IST', 60],
+  'Western European Standard Time': ['WET', 0], 'Western European Summer Time': ['WEST', 60],
+  'Central European Standard Time': ['CET', 60], 'Central European Summer Time': ['CEST', 120],
+  'Eastern European Standard Time': ['EET', 120], 'Eastern European Summer Time': ['EEST', 180],
+  'Moscow Standard Time': ['MSK', 180], 'Türkiye Standard Time': ['TRT', 180],
+  'Newfoundland Standard Time': ['NST', -210], 'Newfoundland Daylight Time': ['NDT', -150],
+  'Atlantic Standard Time': ['AST', -240], 'Atlantic Daylight Time': ['ADT', -180],
+  'Eastern Standard Time': ['EST', -300], 'Eastern Daylight Time': ['EDT', -240],
+  'Central Standard Time': ['CST', -360], 'Central Daylight Time': ['CDT', -300],
+  'Mountain Standard Time': ['MST', -420], 'Mountain Daylight Time': ['MDT', -360],
+  'Pacific Standard Time': ['PST', -480], 'Pacific Daylight Time': ['PDT', -420],
+  'Alaska Standard Time': ['AKST', -540], 'Alaska Daylight Time': ['AKDT', -480],
+  'Hawaii-Aleutian Standard Time': ['HST', -600],
+  'Brasilia Standard Time': ['BRT', -180], 'Argentina Standard Time': ['ART', -180], 'Colombia Standard Time': ['COT', -300],
+  'Chile Standard Time': ['CLT', -240], 'Chile Summer Time': ['CLST', -180],
+  'West Africa Time': ['WAT', 60], 'West Africa Standard Time': ['WAT', 60],
+  'Central Africa Time': ['CAT', 120], 'East Africa Time': ['EAT', 180], 'South Africa Standard Time': ['SAST', 120],
+  'Israel Standard Time': ['IST', 120], 'Israel Daylight Time': ['IDT', 180],
+  'Arabian Standard Time': ['AST', 180], 'Iran Standard Time': ['IRST', 210], 'Gulf Standard Time': ['GST', 240],
+  'Afghanistan Time': ['AFT', 270], 'Pakistan Standard Time': ['PKT', 300], 'India Standard Time': ['IST', 330],
+  'Nepal Time': ['NPT', 345], 'Bangladesh Standard Time': ['BST', 360], 'Myanmar Time': ['MMT', 390],
+  'Indochina Time': ['ICT', 420], 'Western Indonesia Time': ['WIB', 420], 'Central Indonesia Time': ['WITA', 480],
+  'Eastern Indonesia Time': ['WIT', 540], 'China Standard Time': ['CST', 480], 'Hong Kong Standard Time': ['HKT', 480],
+  'Singapore Standard Time': ['SGT', 480], 'Philippine Standard Time': ['PHT', 480],
+  'Korean Standard Time': ['KST', 540], 'Japan Standard Time': ['JST', 540],
+  'Australian Western Standard Time': ['AWST', 480],
+  'Australian Central Standard Time': ['ACST', 570], 'Australian Central Daylight Time': ['ACDT', 630],
+  'Australian Eastern Standard Time': ['AEST', 600], 'Australian Eastern Daylight Time': ['AEDT', 660],
+  'New Zealand Standard Time': ['NZST', 720], 'New Zealand Daylight Time': ['NZDT', 780],
+};
+// These follow British time, but browsers have no name for their summer time.
+const BRITISH = ['Europe/Guernsey', 'Europe/Isle_of_Man', 'Europe/Jersey'];
+
+const nameFormats = new Map();
+function zoneLetters(zone, ms, offset) {
+  if (BRITISH.includes(zone) && offset === 60) return 'BST';
+  let f = nameFormats.get(zone);
+  if (!f) {
+    f = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'long' });
+    nameFormats.set(zone, f);
+  }
+  const name = f.formatToParts(ms).find((p) => p.type === 'timeZoneName')?.value;
+  const [letters, expected] = LETTERS[name] ?? [];
+  return expected === offset ? letters : null;
+}
+
+// What a zone is called at one moment: ['EST', 'UTC−5'], or only the offset.
+export function zoneNames(zone, ms) {
+  const offset = offsetAt(zone, ms);
+  const letters = zoneLetters(zone, ms, offset);
+  if (!letters) return [offsetText(offset)];
+  return [letters, offset === 0 ? 'UTC+0' : offsetText(offset)];
+}
+
 // Difference to the first row, such as "+5:30 h".
 export function differenceText(minutes) {
-  return minutes === 0 ? 'same time' : offsetText(minutes).slice(3) + ' h';
+  return minutes === 0 ? 'same time' : offsetText(minutes).slice(3) + '\u00a0h';
 }
 
 export function clockText({ hour, minute }, h12) {
@@ -131,13 +189,13 @@ export function monthWeeks(date) {
 
 export const monthTitle = (date) => `${MONTHS[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
 
-// "Wed 10 Mar 2027, 15:00 – 16:00 (UTC+1)"
+// "Wed 10 Mar 2027, 15:00 – 16:00 (CET, UTC+1)"
 export function rangeText(zone, from, to, h12) {
   const a = localTime(zone, from);
   const b = localTime(zone, to);
   const end = (a.date === b.date ? '' : dayText(b.date) + ', ') + clockText(b, h12);
-  const offsets = a.offset === b.offset ? offsetText(a.offset) : `${offsetText(a.offset)}, then ${offsetText(b.offset)}`;
-  return `${dayText(a.date)}, ${clockText(a, h12)} – ${end} (${offsets})`;
+  const names = [...new Set([from, to].map((ms) => zoneNames(zone, ms).join(', ')))].join(' → ');
+  return `${dayText(a.date)}, ${clockText(a, h12)} – ${end} (${names})`;
 }
 
 export const copyText = (rows, from, to, h12) =>

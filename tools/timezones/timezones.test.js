@@ -61,14 +61,31 @@ test('every time converts back to itself, across a year', () => {
   }
 });
 
+test('zone letters follow the season', () => {
+  const winter = at('2027-01-15T12:00Z');
+  const summer = at('2027-07-15T12:00Z');
+  const text = (zone, ms) => t.zoneNames(zone, ms).join(' ');
+  for (const [zone, w, s] of [
+    ['America/New_York', 'EST UTC−5', 'EDT UTC−4'], ['America/Los_Angeles', 'PST UTC−8', 'PDT UTC−7'],
+    ['America/Phoenix', 'MST UTC−7', 'MST UTC−7'], ['Europe/London', 'GMT UTC+0', 'BST UTC+1'],
+    ['Europe/Jersey', 'GMT UTC+0', 'BST UTC+1'], ['Europe/Dublin', 'GMT UTC+0', 'IST UTC+1'],
+    ['Europe/Sarajevo', 'CET UTC+1', 'CEST UTC+2'], ['Europe/Athens', 'EET UTC+2', 'EEST UTC+3'],
+    ['Asia/Kolkata', 'IST UTC+5:30', 'IST UTC+5:30'], ['Australia/Sydney', 'AEDT UTC+11', 'AEST UTC+10'],
+    ['Etc/UTC', 'UTC', 'UTC'], ['Etc/GMT-2', 'UTC+2', 'UTC+2'], ['Asia/Tashkent', 'UTC+5', 'UTC+5'],
+  ]) assert.deepEqual([text(zone, winter), text(zone, summer)], [w, s], zone);
+  // Letters change at the same moment as the clocks.
+  assert.equal(text('America/New_York', at('2027-03-14T06:59Z')), 'EST UTC−5');
+  assert.equal(text('America/New_York', at('2027-03-14T07:00Z')), 'EDT UTC−4');
+});
+
 test('text for copying', () => {
   const rows = [{ name: 'Paris', zone: 'Europe/Paris' }, { name: 'New York', zone: 'America/New_York' }, { name: 'India', zone: 'Asia/Kolkata' }];
   assert.equal(t.copyText(rows, at('2027-03-20T18:00Z'), at('2027-03-20T19:00Z')), [
-    'Paris: Sat 20 Mar 2027, 19:00 – 20:00 (UTC+1)',
-    'New York: Sat 20 Mar 2027, 14:00 – 15:00 (UTC−4)',
-    'India: Sat 20 Mar 2027, 23:30 – Sun 21 Mar 2027, 00:30 (UTC+5:30)'].join('\n'));
+    'Paris: Sat 20 Mar 2027, 19:00 – 20:00 (CET, UTC+1)',
+    'New York: Sat 20 Mar 2027, 14:00 – 15:00 (EDT, UTC−4)',
+    'India: Sat 20 Mar 2027, 23:30 – Sun 21 Mar 2027, 00:30 (IST, UTC+5:30)'].join('\n'));
   assert.equal(t.rangeText('Europe/Paris', at('2027-03-28T00:30Z'), at('2027-03-28T01:30Z')),
-    'Sun 28 Mar 2027, 01:30 – 03:30 (UTC+1, then UTC+2)');
+    'Sun 28 Mar 2027, 01:30 – 03:30 (CET, UTC+1 → CEST, UTC+2)');
   assert.equal(t.clockText({ hour: 0, minute: 5 }, true), '12:05 am');
   assert.equal(t.clockText({ hour: 12, minute: 0 }, true), '12:00 pm');
 });
