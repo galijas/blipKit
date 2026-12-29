@@ -48,6 +48,7 @@ func TestRoutes(t *testing.T) {
 		"/api/myip":                    200,
 		"/api/nothing":                 404,
 		"/timezones":                   200,
+		"/password":                    200,
 		"/tools/timezones/places.js":   200,
 		"/tools/subnet/ip.js":          200,
 		"/tools/subnet/ip.test.js":     404,

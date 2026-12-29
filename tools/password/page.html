@@ -1,0 +1,53 @@
+<h1>Password Generator</h1>
+<p class="lead">Made in your browser. Nothing is sent or stored.</p>
+
+<form id="form" autocomplete="off" novalidate>
+<fieldset class="presets">
+<legend>Made for</legend>
+<label><input type="radio" name="preset" value="server" checked>Server</label>
+<label><input type="radio" name="preset" value="sip">SIP secret</label>
+<label><input type="radio" name="preset" value="wifi">Wi-Fi</label>
+<label><input type="radio" name="preset" value="phrase">Passphrase</label>
+</fieldset>
+<p class="hint" id="about"></p>
+
+<div class="options">
+<div class="field">
+<label for="mode">Type</label>
+<select id="mode"><option value="characters">Random characters</option><option value="phrase">Passphrase</option></select>
+</div>
+<div class="field short" data-mode="characters">
+<label for="length">Length</label>
+<input id="length" type="number" min="6" max="128">
+</div>
+<div class="field short" data-mode="phrase">
+<label for="words">Words</label>
+<input id="words" type="number" min="3" max="20">
+</div>
+<div class="field" data-mode="phrase">
+<label for="separator">Between words</label>
+<select id="separator"><option value="-">Hyphen (-)</option><option value=".">Full stop (.)</option><option value="_">Underscore (_)</option><option value=" ">Space</option></select>
+</div>
+<div class="field short">
+<label for="count">How many</label>
+<input id="count" type="number" min="1" max="1000" value="1">
+</div>
+</div>
+
+<div class="checks" data-mode="characters">
+<label><input type="checkbox" id="lower">a–z</label>
+<label><input type="checkbox" id="upper">A–Z</label>
+<label><input type="checkbox" id="digits">0–9</label>
+<label><input type="checkbox" id="symbols">Symbols <span class="mono">!*+-.=?^_~</span></label>
+<label><input type="checkbox" id="clear">Avoid look-alikes <span class="mono">0Oo 1lI</span></label>
+</div>
+<div class="checks" data-mode="phrase">
+<label><input type="checkbox" id="capitals">Capitalise words</label>
+<label><input type="checkbox" id="digit">Add a digit</label>
+</div>
+<button id="again">Generate</button>
+</form>
+
+<div id="result"></div>
+<p class="hint credit" data-mode="phrase">Words from the <a href="https://www.eff.org/dice">EFF large word list</a> by the Electronic Frontier Foundation, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+<noscript><p>This tool runs in your browser and needs JavaScript.</p></noscript>

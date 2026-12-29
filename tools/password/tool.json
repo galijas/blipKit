@@ -1,0 +1,6 @@
+{
+  "name": "Password Generator",
+  "description": "Random passwords and passphrases for SIP accounts, Wi-Fi and servers, one or many at once.",
+  "section": "tools",
+  "pages": [{ "path": "/password", "title": "Password Generator" }]
+}

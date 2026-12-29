@@ -5,7 +5,7 @@
   "ipv4Host": "",
   "ipv6Host": "",
   "colours": { "accentLight": "#0b5cad", "accentDark": "#7db8f5" },
-  "tools": ["subnet", "myip", "lookup", "storage", "timezones"],
+  "tools": ["subnet", "myip", "lookup", "storage", "password", "timezones"],
   "apps": [
     {
       "name": "blipSIP",

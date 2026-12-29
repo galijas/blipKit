@@ -7,6 +7,7 @@ A small self-hosted website with tools for networks and servers. Work in progres
 - **What's My IP:** the visitor's public IPv4 and IPv6 address, as plain text for `curl`.
 - **Lookup:** location, network, owner, abuse contact and reverse DNS of an IP address; DNS records, registrar and dates of a domain, and SRV records of names such as `_sip._tcp.example.com`.
 - **RAID & ZFS Calculator:** usable space and failure tolerance for RAID 0, 1, 5, 6 and 10, and for ZFS mirrors, RAIDZ1-3 and stripes.
+- **Password Generator:** random characters or a passphrase, with presets for servers, SIP secrets and Wi-Fi. One or many at once, with the strength in bits. Made in your browser with `crypto.getRandomValues()`; passwords are never sent, stored or put in the link.
 - No trackers and no accounts.
 
 ## Run it locally
@@ -49,6 +50,10 @@ Create `tools/<name>/` and add `<name>` to `tools` in `site.config.json`:
     cd server && go vet ./... && go test ./...
 
 Node.js is only needed for the tests.
+
+## Word list
+
+Passphrases use the [EFF large word list](https://www.eff.org/dice) by the Electronic Frontier Foundation, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). `dev/make-words.py` turns it into `tools/password/words.js`.
 
 ## City list
 
