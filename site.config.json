@@ -1,6 +1,6 @@
 {
   "name": "blipKit",
-  "tagline": "Small tools for networks and servers. No accounts, no tracking.",
+  "tagline": "blipKit is a small, self-hosted website with everyday tools for network and system administrators.",
   "domain": "example.com",
   "ipv4Host": "",
   "ipv6Host": "",
