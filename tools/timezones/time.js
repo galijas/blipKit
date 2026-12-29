@@ -160,6 +160,62 @@ export function dayText(date) {
   return `${DAYS[new Date(Date.parse(date)).getUTCDay()]} ${d} ${MONTHS[m - 1]} ${y}`;
 }
 
+// ---- Clock changes ----
+
+const changeLists = new Map();
+
+// All clock changes of a zone in one year: [{ at, before, after }], with the
+// offsets in minutes. Looks a week at a time, then narrows down to the second.
+export function clockChanges(zone, year) {
+  const key = `${zone} ${year}`;
+  if (changeLists.has(key)) return changeLists.get(key);
+  const list = [];
+  const end = Date.UTC(year + 1, 0, 1);
+  let from = Date.UTC(year, 0, 1);
+  let before = offsetAt(zone, from);
+  while (from < end) {
+    const to = Math.min(from + 7 * DAY, end);
+    const after = offsetAt(zone, to);
+    if (after !== before) {
+      let low = from;
+      let high = to;
+      while (high - low > 1000) {
+        const mid = low + Math.floor((high - low) / 2000) * 1000;
+        if (offsetAt(zone, mid) === before) low = mid; else high = mid;
+      }
+      list.push({ at: high, before, after });
+    }
+    before = after;
+    from = to;
+  }
+  changeLists.set(key, list);
+  return list;
+}
+
+// Finds places that have changed their clocks while others in the list still
+// have to, such as New York and Paris in the second half of March. Longer gaps
+// than this are the normal difference between summer and winter.
+const MAX_GAP = 70 * DAY;
+
+export function outOfStep(rows, ms) {
+  const year = new Date(ms).getUTCFullYear();
+  const places = rows.map((row) => {
+    const list = [year - 1, year, year + 1].flatMap((y) => clockChanges(row.zone, y));
+    return { row, last: list.findLast((c) => c.at <= ms), next: list.find((c) => c.at > ms) };
+  });
+  const pair = (a, b) => a.row.zone !== b.row.zone && a.last && b.next && b.next.at - a.last.at <= MAX_GAP;
+  const entry = ({ row }, change) => ({
+    name: row.name,
+    zone: row.zone,
+    at: change.at,
+    date: localTime(row.zone, change.at).date,
+    summer: change.after > change.before, // clocks go forward
+  });
+  const changed = places.filter((a) => places.some((b) => pair(a, b))).map((a) => entry(a, a.last));
+  const waiting = places.filter((b) => places.some((a) => pair(a, b))).map((b) => entry(b, b.next));
+  return changed.length ? { changed, waiting } : null;
+}
+
 // ---- Date field and calendar ----
 
 // '2027-03-05' <-> '05/03/2027'

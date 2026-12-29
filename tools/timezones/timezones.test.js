@@ -78,6 +78,36 @@ test('zone letters follow the season', () => {
   assert.equal(text('America/New_York', at('2027-03-14T07:00Z')), 'EDT UTC−4');
 });
 
+test('clock changes in a year', () => {
+  const list = (zone, year = 2027) => t.clockChanges(zone, year).map((c) => [iso(c.at), c.after - c.before]);
+  assert.deepEqual(list('America/New_York'), [['2027-03-14T07:00Z', 60], ['2027-11-07T06:00Z', -60]]);
+  assert.deepEqual(list('Europe/Sarajevo'), [['2027-03-28T01:00Z', 60], ['2027-10-31T01:00Z', -60]]);
+  assert.deepEqual(list('Australia/Lord_Howe').map((c) => c[1]), [-30, 30]);
+  for (const zone of ['Asia/Kolkata', 'America/Phoenix', 'Etc/UTC']) assert.deepEqual(list(zone), [], zone);
+});
+
+test('warns while some places have changed their clocks and others have not', () => {
+  const rows = (...list) => list.map((zone) => ({ zone, name: zoneLabel(zone) }));
+  const check = (when, ...list) => {
+    const r = t.outOfStep(rows(...list), at(when));
+    return r && [r.changed.map((c) => `${c.name} ${c.date} ${c.summer}`), r.waiting.map((c) => `${c.name} ${c.date} ${c.summer}`)];
+  };
+  const NY = 'America/New_York', PAR = 'Europe/Paris', IND = 'Asia/Kolkata', SYD = 'Australia/Sydney';
+  const spring = [['New York 2027-03-14 true'], ['Paris 2027-03-28 true']];
+  assert.equal(check('2027-03-14T06:59Z', NY, PAR), null);
+  assert.deepEqual(check('2027-03-14T07:00Z', NY, PAR), spring);
+  assert.deepEqual(check('2027-03-20T12:00Z', PAR, IND, 'Etc/UTC', NY), spring); // order and other rows do not matter
+  assert.deepEqual(check('2027-03-28T00:59Z', NY, PAR), spring);
+  assert.equal(check('2027-03-28T01:00Z', NY, PAR), null);
+  assert.deepEqual(check('2027-11-03T12:00Z', NY, PAR), [['Paris 2027-10-31 false'], ['New York 2027-11-07 false']]);
+  // Opposite seasons: Sydney goes to summer time while Paris still has to leave it.
+  assert.deepEqual(check('2027-10-15T12:00Z', PAR, SYD), [['Sydney 2027-10-03 true'], ['Paris 2027-10-31 false']]);
+  // Nothing to warn about: same rules, no changes, or simply summer and winter.
+  assert.equal(check('2027-03-20T12:00Z', PAR, 'Europe/London', IND), null);
+  assert.equal(check('2027-03-20T12:00Z', NY, IND), null);
+  for (const d of ['2027-01-15', '2027-06-15', '2027-12-15']) assert.equal(check(d + 'T12:00Z', NY, PAR, SYD), null, d);
+});
+
 test('text for copying', () => {
   const rows = [{ name: 'Paris', zone: 'Europe/Paris' }, { name: 'New York', zone: 'America/New_York' }, { name: 'India', zone: 'Asia/Kolkata' }];
   assert.equal(t.copyText(rows, at('2027-03-20T18:00Z'), at('2027-03-20T19:00Z')), [

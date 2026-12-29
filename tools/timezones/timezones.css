@@ -85,3 +85,5 @@
 .moving, .landing { position: relative; z-index: 2; box-shadow: 0 6px 18px #0005; }
 .moving::after, .landing::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--accent); pointer-events: none; }
 .moving, .moving .tz-head, .moving .tz-grip { cursor: grabbing; }
+#notice { margin: 0 0 12px; padding: 10px 14px; border: 1px solid light-dark(#c9a227, #a8862a); border-radius: 8px; background: var(--work); font-size: 15px; }
+#notice p { margin: 0; max-width: none; }

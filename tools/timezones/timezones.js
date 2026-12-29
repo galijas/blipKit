@@ -53,9 +53,11 @@ function cell(zone, ms, previous) {
   return { node, date: l.date };
 }
 
+// Offsets are shown for the chosen time, otherwise for now or midday.
+const moment = () => from ?? (shownDate() === today() ? Date.now() : (day.start + day.end) / 2);
+
 function rowNode(row, i) {
-  // Offsets are shown for the chosen time, otherwise for now or midday.
-  const at = from ?? (shownDate() === today() ? Date.now() : (day.start + day.end) / 2);
+  const at = moment();
   const offset = t.offsetAt(row.zone, at);
   const changes = t.offsetAt(row.zone, day.start) !== t.offsetAt(row.zone, day.end);
   const difference = i === 0 ? null : t.differenceText(offset - t.offsetAt(home(), at));
@@ -82,6 +84,34 @@ function rowNode(row, i) {
         }, icon(GRIP)),
         button('Remove', CROSS, () => remove(i)))),
     cells);
+}
+
+// Explains why differences are unusual between two places' clock changes.
+function drawNotice() {
+  const at = moment();
+  const found = t.outOfStep(rows, at);
+  $('notice').hidden = !found;
+  if (!found) return $('notice').replaceChildren();
+  const { changed, waiting } = found;
+  // Places that change on the same day are named together.
+  const list = (places) => {
+    const groups = new Map();
+    for (const p of places) {
+      const when = `to ${p.summer ? 'summer' : 'winter'} time on ${t.dayText(p.date)}`;
+      groups.set(when, [...(groups.get(when) ?? []), p.name]);
+    }
+    return [...groups].map(([when, names]) => `${names.join(', ')} (${when})`).join('; ');
+  };
+  const next = waiting.reduce((a, b) => (b.at < a.at ? b : a));
+  let effect = `Time differences between these places change again on ${t.dayText(next.date)}.`;
+  if (changed.length === 1 && waiting.length === 1) {
+    const gap = (ms) => t.offsetText(Math.abs(t.offsetAt(changed[0].zone, ms) - t.offsetAt(waiting[0].zone, ms))).slice(4) || '0';
+    effect = `The difference between them is ${gap(at)} h on this date, and ${gap(next.at)} h from ${t.dayText(next.date)}.`;
+  }
+  $('notice').replaceChildren(
+    el('p', {}, el('strong', {}, 'Some clocks have changed, others have not. '), effect),
+    el('p', {}, `Already changed: ${list(changed)}.`),
+    el('p', {}, `Still to change: ${list(waiting)}.`));
 }
 
 // The parts that change while dragging: highlight, times and result.
@@ -149,6 +179,7 @@ function draw() {
     $('date').value = t.dateFieldText(shownDate());
   }
   $('grid').replaceChildren(...rows.map(rowNode));
+  drawNotice();
   drawSelection();
 }
 
