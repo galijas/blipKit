@@ -59,3 +59,10 @@
   .tz-cell { flex: 1 0 38px; }
   .tz-buttons button { width: 40px; min-height: 40px; }
 }
+
+.tz-head { cursor: grab; user-select: none; }
+.tz-buttons .tz-grip { cursor: grab; touch-action: none; }
+.tz-grip svg { stroke-width: 3; stroke-linecap: round; }
+.moving { outline: 2px solid var(--accent); outline-offset: -2px; }
+.moving .tz-head { background: var(--panel); }
+.moving, .moving .tz-head, .moving .tz-grip { cursor: grabbing; }

@@ -34,7 +34,7 @@ const icon = (path) => {
   svg.append(p);
   return svg;
 };
-const TOP = 'M4 3h12M10 17V7M6 11l4-4 4 4';
+const GRIP = 'M7 4.5h.01M13 4.5h.01M7 10h.01M13 10h.01M7 15.5h.01M13 15.5h.01'; // six dots
 const CROSS = 'M5 5l10 10M15 5L5 15';
 
 function cell(zone, ms, previous) {
@@ -74,7 +74,11 @@ function rowNode(row, i) {
         el('div', { class: 'tz-info tz-time' }),
         changes && el('div', { class: 'tz-info' }, el('span', { class: 'change' }, 'Clocks change during this day'))),
       el('div', { class: 'tz-buttons' },
-        i > 0 && button('Move to first row', TOP, () => makeFirst(i)),
+        el('button', {
+          type: 'button', class: 'tz-grip', title: 'Drag to move, or use the up and down arrow keys',
+          'aria-label': `Move ${row.name}, row ${i + 1} of ${rows.length}. Use the up and down arrow keys.`,
+          onkeydown: (e) => moveByKey(e, i),
+        }, icon(GRIP)),
         button('Remove', CROSS, () => remove(i)))),
     cells);
 }
@@ -161,9 +165,14 @@ function rowsChanged() {
   changed();
 }
 
-function makeFirst(i) {
-  rows.unshift(...rows.splice(i, 1));
+function moveByKey(e, i) {
+  const to = i + ({ ArrowUp: -1, ArrowDown: 1 }[e.key] ?? 0);
+  if (to === i) return;
+  e.preventDefault();
+  if (to < 0 || to >= rows.length) return;
+  rows.splice(to, 0, ...rows.splice(i, 1));
   rowsChanged();
+  document.querySelectorAll('.tz-grip')[to].focus(); // the row was redrawn
 }
 
 function remove(i) {
@@ -270,6 +279,54 @@ $('grid').addEventListener('click', (e) => {
   changed();
 });
 
+// ---- Moving rows ----
+
+// Grab a row by its dots, or with a mouse anywhere on its name. Rows change
+// places as the pointer passes them; the grid is recalculated on release.
+let move = null;
+
+$('grid').addEventListener('pointerdown', (e) => {
+  const head = e.target.closest('.tz-head');
+  const grip = e.target.closest('.tz-grip');
+  if (move || !head || e.button !== 0 || (!grip && (e.pointerType !== 'mouse' || e.target.closest('button')))) return;
+  if (!grip) e.preventDefault(); // no text selection
+  move = { node: head.closest('.tz-row'), y: e.clientY, pointer: e.pointerId, before: [...rows] };
+  move.node.classList.add('moving');
+  requestAnimationFrame(moveStep);
+});
+
+function moveStep() {
+  if (!move) return;
+  const { node, y } = move;
+  // Scroll the page when held near its top or bottom edge.
+  const edge = 60;
+  if (y < edge) window.scrollBy(0, -10);
+  else if (y > window.innerHeight - edge) window.scrollBy(0, 10);
+
+  const middle = (n) => { const b = n.getBoundingClientRect(); return b.top + b.height / 2; };
+  const swap = (i) => rows.splice(i, 2, rows[i + 1], rows[i]);
+  const index = () => [...$('grid').children].indexOf(node);
+  let other;
+  while ((other = node.nextElementSibling) && y > middle(other)) { swap(index()); other.after(node); }
+  while ((other = node.previousElementSibling) && y < middle(other)) { swap(index() - 1); other.before(node); }
+  requestAnimationFrame(moveStep);
+}
+
+function endMove(cancelled) {
+  const { node, before } = move;
+  moveStep(); // include the last bit of movement
+  move = null;
+  node.classList.remove('moving');
+  if (cancelled) rows = before;
+  if (rows.some((r, i) => r !== before[i])) rowsChanged();
+  else draw();
+}
+
+window.addEventListener('pointermove', (e) => { if (move?.pointer === e.pointerId) move.y = e.clientY; });
+window.addEventListener('pointerup', (e) => { if (move?.pointer === e.pointerId) endMove(false); });
+window.addEventListener('pointercancel', (e) => { if (move?.pointer === e.pointerId) endMove(true); });
+window.addEventListener('keydown', (e) => { if (move && e.key === 'Escape') endMove(true); });
+
 // ---- Search box ----
 
 let found = [];
@@ -352,5 +409,5 @@ start();
 // Move the "now" line, but not during a drag or while a control that would be
 // redrawn has the focus.
 setInterval(() => {
-  if (!drag && !document.activeElement?.closest('#grid, #chosen, #date')) draw();
+  if (!drag && !move && !document.activeElement?.closest('#grid, #chosen, #date')) draw();
 }, 60000);
