@@ -3,7 +3,7 @@ import * as ip from './ip.js';
 import { stateUrl, readHash } from './state.js';
 import { equalRows, hostRows } from './rows.js';
 import { toCsv, toTsv } from './export.js';
-import { el, values, table, copyButton, count } from '/web/ui.js';
+import { el, values, table, copyButton, count, info } from '/web/ui.js';
 
 const $ = (id) => document.getElementById(id);
 const PAGE = 256; // rows shown at a time in long lists
@@ -71,7 +71,8 @@ function showCalculate() {
       ['Network', text(net, net.first)],
       ['Broadcast', v4 ? (h.broadcast === null ? `None in a /${net.prefix}` : text(net, h.broadcast)) : null],
       [v4 ? 'Host range' : 'Address range', single ? text(net, h.first) : `${text(net, h.first)} – ${text(net, h.last)}`],
-      ['Probable gateway', gateway === null ? null : text(net, gateway)],
+      ['Probable gateway', gateway === null ? null
+        : [text(net, gateway), info('Probable gateway', 'Often the first address, but check your network.')]],
       [v4 ? 'Usable hosts' : 'Addresses', hosts],
       ['Subnet mask', v4 ? mask : null],
       ['Prefix length', `/${net.prefix}`],

@@ -38,4 +38,15 @@ export function copyButton(text, label = 'Copy') {
   return button;
 }
 
+// A small "i" button that shows or hides a note below it.
+export function info(label, text) {
+  const note = el('span', { class: 'note-text', role: 'status' });
+  const button = el('button', { type: 'button', class: 'info', 'aria-label': `About: ${label}`, 'aria-expanded': 'false', onclick: () => {
+    const open = !note.textContent;
+    note.textContent = open ? text : '';
+    button.setAttribute('aria-expanded', String(open));
+  } }, 'i');
+  return [button, note];
+}
+
 export const count = (n) => n.toLocaleString('en');

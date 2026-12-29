@@ -68,6 +68,12 @@ button, .button {
 }
 button:hover, .button:hover { border-color: var(--accent); color: var(--accent); }
 button.small { min-height: 30px; padding: 2px 10px; font-size: 14px; }
+button.info {
+  width: 20px; min-height: 20px; height: 20px; padding: 0; margin-left: 8px; border-radius: 50%; vertical-align: 1px; position: relative;
+  font: italic 700 13px/1 Georgia, "Times New Roman", serif; color: var(--accent); border-color: currentColor;
+}
+button.info::after { content: ""; position: absolute; inset: -10px; } /* easier to tap */
+.note-text { display: block; font: 14px/1.5 system-ui, "Segoe UI", Roboto, Ubuntu, sans-serif; color: var(--soft); }
 label { font-weight: 600; }
 input, textarea, select {
   width: 100%; min-height: 44px; padding: 9px 12px; font: inherit; color: var(--ink);
