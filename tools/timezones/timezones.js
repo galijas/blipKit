@@ -202,6 +202,9 @@ function draw() {
   drawDays();
   $('grid').replaceChildren(...rows.map(rowNode));
   drawNotice();
+  $('key-work').textContent = h12() ? '8 am – 6 pm' : '8:00 – 18:00';
+  $('key-edge').textContent = h12() ? '6 – 8 am, 6 – 10 pm' : '6:00 – 8:00, 18:00 – 22:00';
+  $('key-night').textContent = h12() ? '10 pm – 6 am' : '22:00 – 6:00';
   drawSelection();
 }
 
