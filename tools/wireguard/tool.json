@@ -1,6 +1,6 @@
 {
-  "name": "WireGuard Config Generator",
-  "description": "Ready-made configs, keys and QR codes for a WireGuard server and its clients, made in your browser.",
+  "name": "WireGuard Config Builder",
+  "description": "Configs for a WireGuard server and its clients. Uses public keys only; private keys stay on your devices.",
   "section": "tools",
-  "pages": [{ "path": "/wireguard", "title": "WireGuard Config Generator" }]
+  "pages": [{ "path": "/wireguard", "title": "WireGuard Config Builder" }]
 }

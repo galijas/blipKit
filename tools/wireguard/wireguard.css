@@ -3,23 +3,22 @@
 .field input, .field textarea { display: block; margin-top: 6px; }
 .field .hint { margin: 5px 0 0; }
 .field.port input { max-width: 130px; }
-#more-networks { margin-top: 14px; max-width: 488px; }
+.field.all { grid-column: 1 / -1; }
+.keys { margin-top: 26px; }
+.keys .hint { margin-top: 12px; }
 fieldset { border: 0; margin: 20px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; }
 legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
 fieldset label, .checks label { font-weight: 400; }
 .checks { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 18px; }
-#generate { margin-top: 20px; min-height: 44px; padding-inline: 22px; }
 #status { margin-top: 22px; }
 #result h2 { margin-top: 24px; }
 .config { border: 1px solid var(--line); border-radius: 8px; padding: 12px 18px; margin-top: 14px; }
 .config summary { font-size: 17px; }
 .config summary .hint { font-weight: 400; margin-left: 8px; }
 .config[open] summary { margin-bottom: 8px; }
-.parts { display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: flex-start; }
-.parts > div { flex: 1 1 420px; }
 pre { margin: 0 0 12px; padding: 12px 14px; background: var(--panel); border-radius: 6px; font: 14px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-canvas { flex: none; width: 264px; height: 264px; image-rendering: pixelated; border-radius: 6px; }
 .setup h3 { margin: 22px 0 6px; }
 .setup p { margin-bottom: 8px; }
-@media (max-width: 700px) { .fields { grid-template-columns: 1fr; } .parts > div { flex-basis: 100%; } .config { padding-inline: 14px; } canvas { margin-inline: auto; } }
+@media (max-width: 700px) { .fields { grid-template-columns: 1fr; } .config { padding-inline: 14px; } }
+.config mark { background: light-dark(#d8eaff, #1f4263); color: inherit; border-radius: 3px; }
