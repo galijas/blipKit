@@ -1,6 +1,6 @@
 // Page code for Lookup. Each part of the answer is asked for separately and
 // fills in its own rows, so a slow registry does not hold up the rest.
-import { copyButton, el, table, values } from '/web/ui.js';
+import { copyButton, el, info, table, values } from '/web/ui.js';
 import { ageNote, expiryNote, explainStatus, formatDate, hashFor, isEmail, queryFromHash, readQuery } from './query.js';
 
 const $ = (id) => document.getElementById(id);
@@ -188,7 +188,16 @@ function lookUpDomain(id, query) {
       if (srv.length) rows.set('srv', lines(srv.map(serviceLine)));
       else show('srv', srv, ['SRV'], 'None');
     } else {
-      show('address', [...list(d.records, 'A'), ...list(d.records, 'AAAA')], ['A', 'AAAA'], 'None');
+      const addresses = [...list(d.records, 'A'), ...list(d.records, 'AAAA')];
+      if (addresses.length) {
+        // One "i" next to the first address, its note below them all.
+        const [button, note] = info('addresses', `Click ${addresses.length > 1 ? 'an' : 'the'} IP address to look up its location, network and owner.`);
+        const shown = links(addresses);
+        shown[0].append(button);
+        rows.set('address', shown, note);
+      } else {
+        show('address', addresses, ['A', 'AAAA'], 'None');
+      }
       const mx = list(d.records, 'MX');
       if (mx.length && !mx.some((r) => r.host)) rows.set('mail', say('None: this domain accepts no mail'));
       else show('mail', mx, ['MX'], 'None');

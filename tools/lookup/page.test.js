@@ -102,3 +102,17 @@ test('services are shown for names that start with an underscore', async () => {
   await submit('example.com');
   assert.doesNotMatch(result.textContent, /Service \(SRV\)/);
 });
+
+test('an i button explains that addresses can be looked up', async () => {
+  const find = (node, cls) => (node.attributes?.class === cls ? [node] : (node.children ?? []).flatMap((c) => find(c, cls)));
+  answers.dns = dns(A, { ...A, value: '198.51.100.2', host: '198.51.100.2' });
+  await submit('example.com');
+  const buttons = find(result, 'info');
+  assert.equal(buttons.length, 1);
+  assert.doesNotMatch(result.textContent, /Click an IP address/);
+  buttons[0].listeners.click();
+  assert.match(result.textContent, /Click an IP address to look up its location/);
+  answers.dns = dns();
+  await submit('example.org');
+  assert.equal(find(result, 'info').length, 0);
+});
