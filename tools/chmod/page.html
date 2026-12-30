@@ -1,0 +1,39 @@
+<h1>chmod Calculator</h1>
+<p class="lead">Change any part, and the others follow.</p>
+
+<fieldset>
+<legend>For a</legend>
+<label><input type="radio" name="kind" value="file" checked>File</label>
+<label><input type="radio" name="kind" value="folder">Folder</label>
+</fieldset>
+
+<div class="editor">
+<div>
+<table id="grid">
+<thead><tr><td></td><th scope="col">Read</th><th scope="col">Write</th><th scope="col">Execute</th></tr></thead>
+<tbody>
+<tr><th scope="row">Owner</th><td><input type="checkbox" data-bit="400" aria-label="Owner: read"></td><td><input type="checkbox" data-bit="200" aria-label="Owner: write"></td><td><input type="checkbox" data-bit="100" aria-label="Owner: execute"></td></tr>
+<tr><th scope="row">Group</th><td><input type="checkbox" data-bit="40" aria-label="Group: read"></td><td><input type="checkbox" data-bit="20" aria-label="Group: write"></td><td><input type="checkbox" data-bit="10" aria-label="Group: execute"></td></tr>
+<tr><th scope="row">Others</th><td><input type="checkbox" data-bit="4" aria-label="Others: read"></td><td><input type="checkbox" data-bit="2" aria-label="Others: write"></td><td><input type="checkbox" data-bit="1" aria-label="Others: execute"></td></tr>
+</tbody>
+</table>
+<div class="special">
+<label><input type="checkbox" data-bit="4000">setuid</label>
+<label><input type="checkbox" data-bit="2000">setgid</label>
+<label><input type="checkbox" data-bit="1000">sticky</label>
+</div>
+</div>
+<div class="codes">
+<div><label for="octal">Octal</label><input id="octal" class="mono" type="text" inputmode="numeric" autocomplete="off" maxlength="6"></div>
+<div><label for="symbolic">Symbolic</label><input id="symbolic" class="mono" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="12"></div>
+<div class="wide"><label for="name">Name (optional)</label><input id="name" class="mono" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="300"></div>
+</div>
+</div>
+<p id="problem" class="error" role="alert"></p>
+
+<div id="result" aria-live="polite"></div>
+<section>
+<h2>Common modes</h2>
+<ul id="common"></ul>
+</section>
+<noscript><p>This calculator runs in your browser and needs JavaScript.</p></noscript>

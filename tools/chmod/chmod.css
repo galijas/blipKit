@@ -1,0 +1,25 @@
+fieldset { border: 0; margin: 20px 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
+fieldset label, .special label { font-weight: 400; }
+.editor { display: flex; flex-wrap: wrap; gap: 22px 64px; align-items: flex-start; }
+#grid { width: auto; }
+#grid th, #grid td { padding: 9px 22px 9px 0; vertical-align: middle; }
+#grid td, #grid thead th { text-align: center; }
+#grid tbody th { font-size: 16px; color: var(--ink); min-width: 84px; }
+#grid input { margin: 0; width: 22px; height: 22px; vertical-align: middle; }
+.special { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 14px 0 4px; }
+.codes { display: grid; grid-template-columns: 130px 210px; gap: 14px 20px; }
+.codes .wide { grid-column: 1 / -1; }
+.codes input { margin-top: 6px; }
+#octal, #symbolic { font-size: 22px; font-weight: 600; }
+#problem { margin: 10px 0 0; min-height: 1.55em; }
+#result { margin-top: 8px; }
+.command { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 14px; }
+.command code { font: 600 22px/1.4 var(--mono); overflow-wrap: anywhere; }
+#result .values dd { font-family: inherit; font-size: 16px; }
+.warning { border-left: 3px solid var(--line); background: var(--panel); padding: 10px 14px; margin: 0 0 10px; max-width: none; }
+.warning.bad { border-color: var(--bad); color: var(--bad); font-weight: 600; }
+#common { list-style: none; margin: 0; padding: 0; }
+#common li { display: flex; gap: 16px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+#common button { font-family: var(--mono); width: 66px; flex: none; }
+@media (max-width: 560px) { .codes { grid-template-columns: 110px 1fr; width: 100%; } #grid th, #grid td { padding-right: 14px; } }

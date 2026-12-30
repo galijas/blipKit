@@ -1,0 +1,6 @@
+{
+  "name": "chmod Calculator",
+  "description": "Linux file permissions as checkboxes, numbers and letters, with the command and what it means.",
+  "section": "tools",
+  "pages": [{ "path": "/chmod", "title": "chmod Calculator" }]
+}

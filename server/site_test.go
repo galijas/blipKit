@@ -50,6 +50,7 @@ func TestRoutes(t *testing.T) {
 		"/timezones":                   200,
 		"/password":                    200,
 		"/transfer":                    200,
+		"/chmod":                       200,
 		"/tools/timezones/places.js":   200,
 		"/web/ip.js":                   200,
 		"/web/ip.test.js":              404,
