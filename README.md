@@ -29,7 +29,7 @@ Then open <http://127.0.0.1:8080>. With `-dev`, edits to pages and config show u
 - `ipv4Host` and `ipv6Host`: optional. A browser connects with either IPv4 or IPv6, so What's My IP needs two extra names to show both, such as `ipv4.example.com` with only an A record and `ipv6.example.com` with only an AAAA record. Leave them empty to show just the address the visitor connected with.
 - `content/`: your own pages. `content/about.html` becomes `/about`. That page says which tools use the server, so update it if you add or remove tools. Images in `content/images/` are served under `/images/`.
 
-The Apps section comes from `apps` in `site.config.json`. Each app has a name, a description, an optional `homepage` and a list of `downloads` (label and link). Replace blipSIP, the app listed there now, with your own. With `"apps": []` the section and its menu link disappear.
+The Apps section comes from `apps` in `site.config.json`. Each app has a name, a description, an optional `homepage` and a list of `downloads` (label and link). Replace blipSIP, the app listed there now, with your own. With `"apps": []` the section disappears.
 
 ## Lookup
 
