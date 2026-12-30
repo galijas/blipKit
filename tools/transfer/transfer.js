@@ -36,6 +36,9 @@ function answer(kind, title, r) {
     el('p', { class: 'big' }, main), second && el('p', { class: 'hint' }, `= ${second}`));
 }
 
+// Results are redrawn while typing, so what the visitor opened stays open.
+const fold = (id, title, content) => el('details', { id, open: $(id)?.open ?? false }, el('summary', {}, title), content);
+
 function show(r) {
   const percent = `${Number((r.efficiency * 100).toFixed(1))}%`;
   const rows = m.LINKS.map(([name, bps]) => [name, m.byteSpeed(bps), m.formatTime(m.timeFor(r.size, bps, r.efficiency)), m.formatTime(m.timeFor(r.size, bps))]);
@@ -45,14 +48,12 @@ function show(r) {
     el('div', { class: 'answers' },
       answer('real', `Realistic ${TITLES[r.wanted]} (${percent})`, r),
       answer('theory', `Theoretical ${TITLES[r.wanted]} (100%)`, r)),
-    values([
+    fold('details', 'More details', values([
       ['Data size', `${m.decimalSize(r.size)} = ${m.binarySize(r.size)}`],
       ['Speed', `${m.bitSpeed(r.speed)} = ${m.byteSpeed(r.speed)}`],
       ['Time', m.formatTime(r.time)],
-    ]),
-    // Results are redrawn while typing, so an opened table stays open.
-    el('details', { open: $('result').querySelector('details')?.open ?? false },
-      el('summary', {}, `${m.decimalSize(r.size)} at common speeds`), node),
+    ])),
+    fold('speeds', `${m.decimalSize(r.size)} at common speeds`, node),
   ];
 }
 

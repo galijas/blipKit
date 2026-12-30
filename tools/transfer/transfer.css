@@ -9,6 +9,7 @@
 .calculated .hint { color: var(--accent); }
 .bits { margin: 10px 0 0; max-width: none; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--panel); font-size: 15px; }
 #result { margin-top: 28px; }
+#result details { margin-top: 10px; }
 .answers { display: flex; flex-wrap: wrap; gap: 16px 56px; margin-bottom: 20px; }
 .answers h2 { margin: 0; font-size: 17px; }
 .answers p { margin: 0; }
