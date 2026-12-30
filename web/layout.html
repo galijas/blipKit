@@ -1,3 +1,4 @@
+{{define "logo"}}<img src="/web/icons/blipkit.svg" width="24" height="24" alt="">{{end -}}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,21 +9,28 @@
 <link rel="icon" href="/web/icons/blipkit.ico" sizes="32x32">
 <link rel="icon" href="/web/icons/blipkit.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/web/icons/apple-touch-icon.png">
+<link rel="preload" href="/web/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/web/theme.css">
 <link rel="stylesheet" href="/web/style.css">
 <script src="/web/theme.js"></script>
 {{- if .Menu}}
 <script type="module" src="/web/menu.js"></script>
 {{- end}}
+{{- if and .Site.Background (not .Title)}}
+<script type="module" src="/web/home.js"></script>
+{{- end}}
 {{- if .ToolID}}
 <link rel="stylesheet" href="/tools/{{.ToolID}}/{{.ToolID}}.css">
 <script type="module" src="/tools/{{.ToolID}}/{{.ToolID}}.js"></script>
 {{- end}}
 </head>
-<body>
+<body class="{{if not .Title}}home{{end}}{{if .Site.Background}} dots{{end}}">
+{{- if and .Site.Background (not .Title)}}
+<canvas id="background" aria-hidden="true"></canvas>
+{{- end}}
 <header class="top"><div class="wrap">
 {{/* On the homepage the name is also the heading of the page. */ -}}
-{{if .Title}}<a class="brand" href="/">{{.Site.Name}}</a>{{else}}<h1 class="brand"><a href="/">{{.Site.Name}}</a></h1>
+{{if .Title}}<a class="brand" href="/">{{template "logo"}}{{.Site.Name}}</a>{{else}}<h1 class="brand"><a href="/">{{template "logo"}}{{.Site.Name}}</a></h1>
 <p class="tagline">{{.Site.Tagline}}</p>{{end}}
 {{if .Menu}}<details id="menu"><summary>All tools</summary><ul>
 {{range .Menu}}<li><a href="{{.Path}}"{{if eq .ID $.ToolID}} aria-current="page"{{end}}>{{icon .ID}}{{.Name}}</a></li>

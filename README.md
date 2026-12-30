@@ -25,7 +25,8 @@ Then open <http://127.0.0.1:8080>. With `-dev`, edits to pages and config show u
 
 ## Configure
 
-- `site.config.json`: name, tagline (shown on the homepage), domain, accent colours, enabled tools and their order, apps, footer links. Mistakes stop the server with a message that says what is wrong.
+- `site.config.json`: name, tagline (shown on the homepage), domain, accent colours, homepage background, enabled tools and their order, apps, footer links. Mistakes stop the server with a message that says what is wrong.
+- `background`: `true` shows a grid of dots behind the homepage that lights up around the mouse, and the same dots, but still, behind the other pages. On touch screens and for visitors who prefer less motion, the homepage has the still dots too. With `false`, there are no dots and the script is not loaded.
 - `ipv4Host` and `ipv6Host`: optional. A browser connects with either IPv4 or IPv6, so What's My IP needs two extra names to show both, such as `ipv4.example.com` with only an A record and `ipv6.example.com` with only an AAAA record. Leave them empty to show just the address the visitor connected with.
 - `content/`: your own pages. `content/about.html` becomes `/about`. That page says which tools use the server, so update it if you add or remove tools. Images in `content/images/` are served under `/images/`.
 
@@ -57,6 +58,10 @@ The site's own icon is `blipkit.svg`, `blipkit.ico` and `apple-touch-icon.png` i
     cd server && go vet ./... && go test ./...
 
 Node.js is only needed for the tests.
+
+## Font
+
+The text is set in [Inter](https://rsms.me/inter/), licensed under the [SIL Open Font License](web/fonts/LICENSE.txt). The files are in `web/fonts/` and come from your own server.
 
 ## Word list
 

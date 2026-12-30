@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"html"
 	"net/http"
 	"net/http/httptest"
@@ -65,6 +66,9 @@ func TestRoutes(t *testing.T) {
 		"/web/style.css":                  200,
 		"/web/theme.js":                   200,
 		"/web/menu.js":                    200,
+		"/web/home.js":                    200,
+		"/web/background.js":              200,
+		"/web/fonts/inter-latin.woff2":    200,
 		"/web/icon.svg":                   404,
 		"/web/icons/sprite.svg":           200,
 		"/web/icons/blipkit.svg":          200,
@@ -146,6 +150,25 @@ func TestAppsComeFromConfig(t *testing.T) {
 	}
 	if strings.Contains(home(""), "#apps") || strings.Contains(home(""), `id="apps"`) {
 		t.Error("the Apps section shows without any apps")
+	}
+}
+
+func TestBackgroundOnHomepageOnly(t *testing.T) {
+	config := `{"name":"x","colours":{"accentLight":"#000000","accentDark":"#ffffff"},"tools":["demo"],"background":%t}`
+	for _, on := range []bool{true, false} {
+		site, err := newSite(makeRoot(t, fmt.Sprintf(config, on)), testBackend(t))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for path, want := range map[string]bool{"/": on, "/demo": false, "/nothing-here": false} {
+			page := get(t, site, path).Body.String()
+			if strings.Contains(page, "home.js") != want || strings.Contains(page, "<canvas") != want {
+				t.Errorf("background %t, %s: want the script and canvas: %t", on, path, want)
+			}
+			if strings.Contains(page, ` dots">`) != on {
+				t.Errorf("background %t, %s: wrong still dots", on, path)
+			}
+		}
 	}
 }
 
@@ -246,8 +269,9 @@ func TestIcons(t *testing.T) {
 	if n := strings.Count(home, icon("apps")); n != len(cfg.Apps) {
 		t.Errorf("%d app icons for %d apps", n, len(cfg.Apps))
 	}
-	if strings.Contains(home, "<img") {
-		t.Error("icons must not be loaded with <img>")
+	// The logo has its own colours. Line icons would lose the theme's colours in an <img>.
+	if strings.Count(home, "<img") != 1 || !strings.Contains(home, `<img src="/web/icons/blipkit.svg"`) {
+		t.Error("the logo must be the only <img>")
 	}
 	for path, want := range map[string]string{"sprite.svg": "image/svg+xml", "blipkit.svg": "image/svg+xml", "blipkit.ico": "image/", "apple-touch-icon.png": "image/png"} {
 		if got := get(t, site, "/web/icons/"+path).Header().Get("Content-Type"); !strings.HasPrefix(got, want) {

@@ -21,12 +21,14 @@ type Config struct {
 	Domain  string `json:"domain"`
 	// Optional names that exist only in IPv4 (A record) and only in IPv6 (AAAA
 	// record). What's My IP needs them to show both addresses.
-	IPv4Host string   `json:"ipv4Host"`
-	IPv6Host string   `json:"ipv6Host"`
-	Colours  Colours  `json:"colours"`
-	Tools    []string `json:"tools"` // enabled tools, in homepage order
-	Apps     []App    `json:"apps"`
-	Links    []Link   `json:"links"` // footer links
+	IPv4Host string  `json:"ipv4Host"`
+	IPv6Host string  `json:"ipv6Host"`
+	Colours  Colours `json:"colours"`
+	// Dots behind the pages, moving on the homepage. When off, that script is not loaded.
+	Background bool     `json:"background"`
+	Tools      []string `json:"tools"` // enabled tools, in homepage order
+	Apps       []App    `json:"apps"`
+	Links      []Link   `json:"links"` // footer links
 }
 
 type Colours struct {

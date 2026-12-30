@@ -178,7 +178,8 @@ func newSite(root string, b *backend) (http.Handler, error) {
 		})
 	}
 
-	for _, f := range []string{"style.css", "ui.js", "ip.js", "theme.js", "menu.js",
+	for _, f := range []string{"style.css", "ui.js", "ip.js", "theme.js", "menu.js", "home.js", "background.js",
+		"fonts/inter-latin.woff2", "fonts/inter-latin-ext.woff2",
 		"icons/sprite.svg", "icons/blipkit.svg", "icons/blipkit.ico", "icons/apple-touch-icon.png"} {
 		mux.HandleFunc("GET /web/"+f, func(w http.ResponseWriter, r *http.Request) {
 			http.ServeFile(w, r, filepath.Join(root, "web", f))

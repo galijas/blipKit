@@ -33,9 +33,10 @@
       button.title = label;
       button.setAttribute('aria-label', label);
     };
-    button.addEventListener('click', () => { toggle(); show(); });
+    const changed = () => document.dispatchEvent(new Event('themechange')); // for home.js
+    button.addEventListener('click', () => { toggle(); show(); changed(); });
     system.addEventListener('change', show);
-    window.addEventListener('storage', () => { read(); show(); }); // changed in another tab
+    window.addEventListener('storage', () => { read(); show(); changed(); }); // changed in another tab
     show();
     button.hidden = false;
   });

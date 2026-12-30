@@ -2,7 +2,7 @@
 textarea { field-sizing: content; max-height: 50vh; resize: vertical; display: block; }
 .hint { margin: 6px 0 0; }
 fieldset { border: 0; margin: 20px 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; }
-legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
+legend { padding: 0; margin-bottom: 6px; }
 fieldset label, .check { font-weight: 400; }
 .check { display: block; margin-top: 12px; }
 #equal-options, #hosts-options { max-width: 460px; }
@@ -10,7 +10,7 @@ fieldset label, .check { font-weight: 400; }
 #result { margin-top: 28px; }
 #result section { margin-top: 32px; }
 #result h2 { margin-bottom: 8px; }
-.main { font: 600 26px/1.3 var(--mono); overflow-wrap: anywhere; margin-bottom: 12px; max-width: none; }
+.main { font: 500 26px/1.3 var(--mono); overflow-wrap: anywhere; margin-bottom: 12px; max-width: none; }
 .head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-bottom: 8px; }
 #result .head h2 { margin: 0; }
 .private { color: var(--bad); }

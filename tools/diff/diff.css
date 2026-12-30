@@ -11,8 +11,8 @@
 .bar button { margin-right: -8px; }
 #status { margin-top: 24px; min-height: 40px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
 #status p { margin: 0; max-width: none; }
-.minus { color: var(--bad); font-weight: 600; }
-.plus { color: light-dark(#1a7f37, #6fd08c); font-weight: 600; }
+.minus { color: var(--bad); font-weight: 500; }
+.plus { color: light-dark(#1a7f37, #6fd08c); font-weight: 500; }
 #result { margin-top: 10px; }
 .diff { table-layout: fixed; border: 1px solid var(--line); }
 .diff td { padding: 1px 8px; border: 0; font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
@@ -25,7 +25,7 @@
 .diff mark { color: inherit; border-radius: 2px; }
 .diff .del mark { background: var(--del-word); }
 .diff .add mark { background: var(--add-word); }
-.hidden-char { padding: 0 3px; margin: 0 1px; border: 1px solid currentColor; border-radius: 3px; font-size: 11px; font-weight: 600; color: var(--bad); cursor: help; }
+.hidden-char { padding: 0 3px; margin: 0 1px; border: 1px solid currentColor; border-radius: 3px; font-size: 11px; font-weight: 500; color: var(--bad); cursor: help; }
 #status .warning { flex-basis: 100%; color: var(--bad); font-size: 14px; }
 .diff .gap td { padding: 0; background: var(--panel); text-align: center; }
 .diff .gap button { width: 100%; min-height: 28px; border: 0; border-radius: 0; background: none; font-size: 13px; color: var(--accent); }

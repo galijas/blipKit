@@ -7,39 +7,39 @@
 .tz-add { position: relative; flex: 1 1 300px; }
 .tz-bar input[type=text], select { margin-top: 6px; }
 .tz-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
-.tz-line button { min-height: 44px; }
+.tz-line button { min-height: var(--control); }
 .tz-date { position: relative; }
-.tz-label { font-weight: 600; }
+.tz-label { font-size: 14px; color: var(--soft); }
 .tz-label .hint { font-weight: 400; margin-left: 6px; font-variant-numeric: tabular-nums; }
 .tz-strip { display: flex; gap: 6px; margin-top: 6px; }
-#days { display: flex; border: 1px solid light-dark(#8b949d, #69727b); border-radius: 6px; }
-#days button { position: relative; flex: 0 1 auto; width: 36px; white-space: nowrap; min-height: 42px; padding: 0; border: 0; border-radius: 0; background: none; font-size: 16px; font-variant-numeric: tabular-nums; }
+#days { display: flex; background: var(--bg); border: 1px solid var(--field); border-radius: 6px; }
+#days button { position: relative; flex: 0 1 auto; width: 36px; white-space: nowrap; min-height: calc(var(--control) - 2px); padding: 0; border: 0; border-radius: 0; background: none; font-size: 16px; font-variant-numeric: tabular-nums; }
 #days button + button { border-left: 1px solid var(--line); }
 #days button:first-child { border-radius: 5px 0 0 5px; }
 #days button:last-child { border-radius: 0 5px 5px 0; }
 #days button:hover { background: var(--panel); }
-#days .chosen { flex: none; width: 66px; font-weight: 700; background: var(--edge); box-shadow: inset 0 -3px 0 var(--accent); }
+#days .chosen { flex: none; width: 66px; font-weight: 500; background: var(--edge); box-shadow: inset 0 -2px 0 var(--accent); }
 #days .now { text-decoration: underline; text-underline-offset: 3px; }
 #days .weekend, #calendar .weekend:not(.chosen) { color: var(--bad); }
 #days button:disabled { opacity: .3; cursor: default; }
 .tip { display: none; position: absolute; z-index: 7; top: calc(100% + 5px); left: 50%; translate: -50%; padding: 2px 9px; border-radius: 4px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 400; white-space: nowrap; pointer-events: none; }
 #days button:hover .tip, #days button:focus-visible .tip { display: block; }
-#open-calendar { width: 44px; min-height: 44px; padding: 0; }
+#open-calendar { width: var(--control); min-height: var(--control); padding: 0; }
 #open-calendar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
 #calendar { position: absolute; z-index: 6; top: 100%; left: 0; margin-top: 4px; padding: 10px; width: 308px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px #0003; }
 .cal-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
 .cal-top button { width: 40px; min-height: 40px; padding: 0; border-color: transparent; }
-.cal-title { font-weight: 600; }
+.cal-title { font-weight: 500; }
 #calendar table { table-layout: fixed; }
 #calendar th { padding: 4px 0; text-align: center; border: 0; }
 #calendar td { padding: 1px; border: 0; }
 #calendar td button { width: 100%; min-height: 38px; padding: 0; border-color: transparent; background: none; font-variant-numeric: tabular-nums; }
 #calendar td button:hover { border-color: var(--accent); }
 #calendar .other { color: var(--soft); opacity: .7; }
-#calendar .now { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+#calendar .now { font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 #calendar .chosen { background: var(--accent); color: var(--bg); opacity: 1; }
 #calendar button:disabled { opacity: .3; cursor: default; }
-.tz-h12 { font-weight: 400; min-height: 44px; display: flex; align-items: center; }
+.tz-h12 { font-weight: 400; min-height: var(--control); display: flex; align-items: center; }
 #message { min-height: 1.55em; margin: 6px 0; }
 #found { position: absolute; z-index: 5; left: 0; right: 0; top: 100%; margin: 4px 0 0; padding: 4px; list-style: none; max-height: 380px; overflow-y: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 6px 20px #0003; }
 #found li { display: flex; gap: 12px; justify-content: space-between; padding: 9px 10px; border-radius: 4px; cursor: pointer; }
@@ -51,7 +51,7 @@
 .tz-row { display: flex; align-items: stretch; min-width: max-content; }
 .tz-row + .tz-row { border-top: 1px solid var(--line); }
 .tz-head { flex: 0 0 250px; padding: 8px 6px 8px 12px; display: grid; grid-template-columns: 1fr auto; gap: 0 6px; align-items: center; }
-.tz-name { font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.tz-name { font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
 .tz-info { font-size: 13px; color: var(--soft); line-height: 1.35; }
 .tz-info .change { color: var(--bad); }
 .tz-buttons { display: flex; }
@@ -64,13 +64,13 @@
 .tz-cell { flex: 1 0 29px; padding: 5px 0; text-align: center; font-size: 11px; line-height: 14px; font-variant-numeric: tabular-nums; }
 .tz-cell > * { display: block; height: 14px; white-space: nowrap; }
 .tz-cell .hour { font-size: 15px; height: 19px; line-height: 19px; }
-.tz-cell .day { font-weight: 700; }
-.tz-cell.newday { box-shadow: inset 2px 0 0 var(--soft); }
+.tz-cell .day { font-weight: 500; }
+.tz-cell.newday { box-shadow: inset 1px 0 0 var(--soft); }
 .work { background: var(--work); }
 .edge { background: var(--edge); }
 .night { background: var(--night); }
 .tz-sel, .tz-now { position: absolute; top: 0; bottom: 0; pointer-events: none; }
-.tz-sel { border: solid var(--accent); border-width: 0 2px; background: color-mix(in srgb, var(--accent) 28%, transparent); }
+.tz-sel { border: solid var(--accent); border-width: 0 1px; background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .tz-now { width: 2px; background: var(--bad); }
 .tz-legend { margin-top: 10px; font-size: 14px; color: var(--soft); }
 .tz-legend ul { list-style: none; margin: 6px 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; }
@@ -101,7 +101,7 @@
 #grid { background: var(--panel); } /* shows in the gap under a moving row */
 .tz-row { background: var(--bg); }
 .moving, .landing { position: relative; z-index: 2; box-shadow: 0 6px 18px #0005; }
-.moving::after, .landing::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--accent); pointer-events: none; }
+.moving::after, .landing::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--accent); pointer-events: none; }
 .moving, .moving .tz-head, .moving .tz-grip { cursor: grabbing; }
 #notice { margin: 0 0 12px; padding: 10px 14px; border: 1px solid light-dark(#c9a227, #a8862a); border-radius: 8px; background: var(--panel); font-size: 15px; }
 #notice p { margin: 0; max-width: none; }

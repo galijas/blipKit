@@ -1,8 +1,8 @@
 #result { margin-top: 24px; }
 .address { padding: 14px 0; border-bottom: 1px solid var(--line); }
-.address h2 { margin: 0 0 2px; font-size: 15px; font-weight: 600; color: var(--soft); }
+.address h2 { margin: 0 0 2px; font-size: 15px; font-weight: 500; color: var(--soft); }
 .address div { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
-.ip { font: 700 28px/1.3 var(--mono); overflow-wrap: anywhere; }
+.ip { font: 500 28px/1.3 var(--mono); overflow-wrap: anywhere; }
 .address .none { margin: 0; }
 .note { margin: 18px 0 0; }
 @media (max-width: 560px) { .ip { font-size: 21px; } }

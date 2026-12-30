@@ -15,7 +15,7 @@
 .hint { margin: 10px 0 0; }
 #result { margin-top: 28px; }
 #result h2 { margin: 0; }
-.main { color: var(--bad); font-size: 32px; font-weight: 700; line-height: 1.2; margin: 2px 0 14px; font-variant-numeric: tabular-nums; }
+.main { color: var(--bad); font-size: 32px; font-weight: 500; line-height: 1.2; margin: 2px 0 14px; font-variant-numeric: tabular-nums; }
 .main small { font-size: 19px; font-weight: 400; color: var(--soft); }
 #result .values dd { font-family: inherit; font-size: 16px; }
 #result td { font-family: inherit; font-size: 16px; font-variant-numeric: tabular-nums; }
