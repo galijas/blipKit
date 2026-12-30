@@ -23,6 +23,7 @@ The owner is comfortable with Linux, networking and SIP, but is not a full-time 
 | `transfer` | Transfer Time Calculator | browser |
 | `chmod` | chmod Calculator | browser |
 | `diff` | Text Diff | browser |
+| `power` | Power Planner | browser |
 | `timezones` | Time Zone Planner | browser |
 
 ## Rules

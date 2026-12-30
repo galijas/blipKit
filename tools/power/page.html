@@ -1,0 +1,73 @@
+<h1>Power Planner</h1>
+<nav class="tabs" aria-label="Planner">
+<a href="/power/poe">PoE budget</a>
+<a href="/power/ups">Power &amp; UPS</a>
+</nav>
+
+<div data-tab="poe">
+<h2>Switch</h2>
+<div class="fields">
+<div class="field"><label for="budget">PoE budget (W)</label><input id="budget" inputmode="decimal" autocomplete="off" placeholder="370"></div>
+<div class="field"><label for="ports">PoE ports</label><input id="ports" inputmode="numeric" autocomplete="off" placeholder="48"></div>
+<div class="field wide"><label for="limit">Maximum per port</label><select id="limit"></select></div>
+</div>
+<h2>Devices</h2>
+<div id="devices" class="rows"></div>
+<div class="buttons">
+<button type="button" class="small" data-example="phone">+ Desk phone</button>
+<button type="button" class="small" data-example="ap">+ Access point</button>
+<button type="button" class="small" data-example="camera">+ Camera</button>
+<button type="button" class="small" id="add-device">+ Other device</button>
+</div>
+<p class="hint">The buttons add typical examples. Check the data sheet of your device and change them if needed.</p>
+</div>
+
+<div data-tab="ups">
+<h2>Loads</h2>
+<div id="loads" class="rows"></div>
+<div class="buttons"><button type="button" class="small" id="add-load">+ Add load</button></div>
+<p class="hint">Use measured or typical watts if you can. The rating on a power supply is the most it can deliver, and devices usually draw much less.</p>
+<div class="fields">
+<div class="field"><label for="volts">Voltage (V)</label><input id="volts" inputmode="decimal" autocomplete="off"></div>
+<div class="field"><label for="factor">Power factor</label><input id="factor" inputmode="decimal" autocomplete="off"></div>
+<div class="field"><label for="price">Price per kWh</label><input id="price" inputmode="decimal" autocomplete="off" placeholder="Optional"></div>
+<div class="field"><label for="currency">Currency</label><input id="currency" autocomplete="off" maxlength="20" placeholder="EUR"></div>
+</div>
+<details id="ups-box">
+<summary>UPS</summary>
+<div class="fields">
+<div class="field"><label for="upsVa">Rated VA</label><input id="upsVa" inputmode="decimal" autocomplete="off" placeholder="1500"></div>
+<div class="field"><label for="upsWatts">Rated W</label><input id="upsWatts" inputmode="decimal" autocomplete="off" placeholder="1000"></div>
+<div class="field wide"><label for="battery">Battery capacity in</label><select id="battery"><option value="wh">Wh</option><option value="ah">V × Ah × batteries</option></select></div>
+<div class="field" data-battery="wh"><label for="wh">Capacity (Wh)</label><input id="wh" inputmode="decimal" autocomplete="off" placeholder="216"></div>
+<div class="field" data-battery="ah"><label for="batteryVolts">Volts each</label><input id="batteryVolts" inputmode="decimal" autocomplete="off" placeholder="12"></div>
+<div class="field" data-battery="ah"><label for="batteryAh">Ah each</label><input id="batteryAh" inputmode="decimal" autocomplete="off" placeholder="9"></div>
+<div class="field" data-battery="ah"><label for="batteryCount">Batteries</label><input id="batteryCount" inputmode="numeric" autocomplete="off" placeholder="2"></div>
+<div class="field"><label for="efficiency">Efficiency (%)</label><input id="efficiency" inputmode="decimal" autocomplete="off"></div>
+<div class="field"><label for="usable">Usable (%)</label><input id="usable" inputmode="decimal" autocomplete="off"></div>
+</div>
+<p class="hint">Usable is the share of the battery capacity you can count on. It is lower than the label because batteries give less when they are emptied within minutes instead of hours.</p>
+</details>
+<details id="feeds-box">
+<summary>Redundant power (two feeds)</summary>
+<div class="fields">
+<div class="field"><label for="feedA">Feed A limit (A)</label><input id="feedA" inputmode="decimal" autocomplete="off" placeholder="16"></div>
+<div class="field"><label for="feedB">Feed B limit (A)</label><input id="feedB" inputmode="decimal" autocomplete="off" placeholder="16"></div>
+</div>
+<p class="hint">If one feed fails, the other one has to carry everything.</p>
+</details>
+</div>
+
+<div id="result" aria-live="polite"></div>
+
+<form id="send" data-tab="poe" novalidate hidden>
+<h2>Use it in Power &amp; UPS</h2>
+<div class="fields">
+<div class="field wide"><label for="switchName">Switch name</label><input id="switchName" autocomplete="off" maxlength="40"></div>
+<div class="field"><label for="switchWatts">Switch itself (W)</label><input id="switchWatts" inputmode="decimal" autocomplete="off" placeholder="60"></div>
+<button>Add to Power &amp; UPS</button>
+</div>
+<p class="hint">The switch's own consumption without PoE, from its data sheet. Adding the same name again updates it.</p>
+<p class="error" id="send-error" role="alert"></p>
+</form>
+<noscript><p>This tool runs in your browser and needs JavaScript.</p></noscript>

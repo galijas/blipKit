@@ -1,0 +1,9 @@
+{
+  "name": "Power Planner",
+  "description": "PoE budget of a switch, and the power, heat, cost and UPS runtime of a rack.",
+  "section": "tools",
+  "pages": [
+    { "path": "/power/poe", "title": "PoE Budget" },
+    { "path": "/power/ups", "title": "Power & UPS" }
+  ]
+}

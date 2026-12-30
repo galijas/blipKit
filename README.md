@@ -11,6 +11,7 @@ A small self-hosted website with tools for networks and servers. Work in progres
 - **Transfer Time Calculator:** time, size or speed of a copy, with bits and bytes kept apart and a realistic estimate.
 - **chmod Calculator:** permissions as checkboxes, octal and symbolic, with the command and what it means.
 - **Text Diff:** two texts side by side or unified, with changed words marked, and copy as patch. Invisible and text-direction characters are pointed out. Up to 1 million characters or 20,000 lines each. The texts never leave the browser.
+- **Power Planner:** the PoE budget of a switch, and the load, heat, cost and a rough UPS runtime of a rack, with two-feed check.
 - No trackers and no accounts.
 
 ## Run it locally
