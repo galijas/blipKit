@@ -1,6 +1,0 @@
-{
-  "name": "WireGuard Config Builder",
-  "description": "Configs for a WireGuard server and its clients. Uses public keys only; private keys stay on your devices.",
-  "section": "tools",
-  "pages": [{ "path": "/wireguard", "title": "WireGuard Config Builder" }]
-}

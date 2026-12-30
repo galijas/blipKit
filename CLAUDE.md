@@ -23,7 +23,6 @@ The owner is comfortable with Linux, networking and SIP, but is not a full-time 
 | `transfer` | Transfer Time Calculator | browser |
 | `chmod` | chmod Calculator | browser |
 | `diff` | Text Diff | browser |
-| `wireguard` | WireGuard Config Builder | browser |
 | `timezones` | Time Zone Planner | browser |
 
 ## Rules
@@ -32,7 +31,7 @@ The owner is comfortable with Linux, networking and SIP, but is not a full-time 
 - No secrets in git. No trackers. No third-party calls with visitor data.
 - Run tools in the browser whenever possible. A tool must not depend on another tool's folder; shared code goes in `web/`.
 - Input that is safe to share lives after `#` in the URL, never in `?`. Passwords, keys and pasted text never go in the URL, browser storage or logs.
-- Never use `Math.random()` for anything secret, and never write your own cryptography. The WireGuard tool must never generate, ask for or accept private or preshared keys: public keys and placeholders only.
+- Never use `Math.random()` for anything secret, and never write your own cryptography.
 - Show visitor input and answers from other servers as text, never as HTML (`el()` in `ui.js` does this). The security policy forbids inline scripts and styles.
 - Validate everything again on the server and rate-limit every endpoint. Trust `X-Forwarded-For` only from a known proxy. Never connect to private addresses for a visitor.
 
