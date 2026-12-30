@@ -1,0 +1,6 @@
+{
+  "name": "Transfer Time Calculator",
+  "description": "How long a copy takes, how fast a link must be, or how much fits in the time you have.",
+  "section": "tools",
+  "pages": [{ "path": "/transfer", "title": "Transfer Time Calculator" }]
+}

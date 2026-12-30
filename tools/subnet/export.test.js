@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as ip from './ip.js';
+import * as ip from '../../web/ip.js';
 import { toCsv, toTsv } from './export.js';
 import { equalRows, hostRows } from './rows.js';
 

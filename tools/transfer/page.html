@@ -1,0 +1,36 @@
+<h1>Transfer Time Calculator</h1>
+<p class="lead">Fill in any two of size, speed and time to get the third.</p>
+
+<div class="fields">
+<div class="field" id="size-field">
+<label for="size">Data size</label>
+<div class="with-unit">
+<input id="size" type="text" inputmode="decimal" autocomplete="off" placeholder="4">
+<select id="sizeUnit" aria-label="Unit of the size"><optgroup label="1000-based"><option>MB</option><option selected>GB</option><option>TB</option></optgroup><optgroup label="1024-based"><option>MiB</option><option>GiB</option><option>TiB</option></optgroup></select>
+</div>
+<p class="hint" id="size-note"></p>
+</div>
+<div class="field" id="speed-field">
+<label for="speed">Speed</label>
+<div class="with-unit">
+<input id="speed" type="text" inputmode="decimal" autocomplete="off" placeholder="1">
+<select id="speedUnit" aria-label="Unit of the speed"><optgroup label="Bits per second"><option>Mbps</option><option selected>Gbps</option></optgroup><optgroup label="Bytes per second"><option>MB/s</option></optgroup></select>
+</div>
+<p class="hint" id="speed-note"></p>
+</div>
+<div class="field" id="time-field">
+<label for="time">Time</label>
+<input id="time" type="text" autocomplete="off" placeholder="2 h 30 min">
+<p class="hint" id="time-note"></p>
+</div>
+<div class="field" id="efficiency-field">
+<label for="efficiency">Efficiency (%)</label>
+<input id="efficiency" type="text" inputmode="decimal" autocomplete="off" value="90">
+<p class="hint" id="efficiency-note"></p>
+</div>
+</div>
+<div id="about-efficiency"></div>
+<p class="bits"><strong>b is not B.</strong> Network speeds count <strong>bits</strong> (Mbps, Gbps), files count <strong>bytes</strong> (MB, GB). 8 bits = 1 byte, so 1 Gbps moves at most 125 MB per second.</p>
+
+<div id="result" aria-live="polite"></div>
+<noscript><p>This calculator runs in your browser and needs JavaScript.</p></noscript>

@@ -8,6 +8,7 @@ A small self-hosted website with tools for networks and servers. Work in progres
 - **Lookup:** location, network, owner, abuse contact and reverse DNS of an IP address; DNS records, registrar and dates of a domain, and SRV records of names such as `_sip._tcp.example.com`.
 - **RAID & ZFS Calculator:** usable space and failure tolerance for RAID 0, 1, 5, 6 and 10, and for ZFS mirrors, RAIDZ1-3 and stripes.
 - **Password Generator:** random characters or a passphrase, with presets for servers, SIP secrets and Wi-Fi. One or many at once, with the strength in bits. Made in your browser with `crypto.getRandomValues()`; passwords are never sent, stored or put in the link. The settings are remembered in the browser.
+- **Transfer Time Calculator:** time, size or speed of a copy, with bits and bytes kept apart and a realistic estimate.
 - No trackers and no accounts.
 
 ## Run it locally

@@ -1,5 +1,5 @@
-// Page code for the subnet tabs. The maths is in ip.js.
-import * as ip from './ip.js';
+// Page code for the subnet tabs. The maths is in web/ip.js.
+import * as ip from '/web/ip.js';
 import { stateUrl, readHash } from './state.js';
 import { equalRows, hostRows } from './rows.js';
 import { toCsv, toTsv } from './export.js';

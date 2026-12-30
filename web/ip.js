@@ -1,5 +1,5 @@
-// IP maths shared by the three subnet tabs. No page code in here, so it can
-// be tested with "node --test".
+// IP maths shared by Subnet Tools and the WireGuard generator. No page code in
+// here, so it can be tested with "node --test".
 //
 // Addresses are BigInt because IPv6 does not fit in a normal number.
 // A network is { v: 4 or 6, addr, prefix, first, last }, where addr is the

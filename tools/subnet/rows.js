@@ -1,6 +1,6 @@
 // Rows for copying the Split results, with a header row first. Unlike on the
 // page, ranges take two columns and numbers are plain, so programs can use them.
-import { formatAddress, formatNetwork, hostRange } from './ip.js';
+import { formatAddress, formatNetwork, hostRange } from '../../web/ip.js';
 
 const addresses = (net) => {
   const h = hostRange(net);
