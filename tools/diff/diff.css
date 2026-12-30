@@ -1,0 +1,41 @@
+:root {
+  --del: light-dark(#ffebe9, #3c1f22); --del-word: light-dark(#ffb8b2, #7d2f35);
+  --add: light-dark(#e3f7e8, #17331f); --add-word: light-dark(#9be0ae, #246b39);
+}
+.texts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; margin-top: 20px; }
+.texts textarea { display: block; margin-top: 6px; height: 220px; resize: vertical; font-size: 14px; line-height: 1.5; }
+.texts .hint { margin: 6px 0 0; }
+.texts textarea:read-only { background: var(--panel); color: var(--soft); }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-top: 14px; }
+.bar label { font-weight: 400; }
+.bar button { margin-right: -8px; }
+#status { margin-top: 24px; min-height: 40px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+#status p { margin: 0; max-width: none; }
+.minus { color: var(--bad); font-weight: 600; }
+.plus { color: light-dark(#1a7f37, #6fd08c); font-weight: 600; }
+#result { margin-top: 10px; }
+.diff { table-layout: fixed; border: 1px solid var(--line); }
+.diff td { padding: 1px 8px; border: 0; font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
+.diff .no { width: 62px; text-align: right; color: var(--soft); user-select: none; overflow-wrap: normal; white-space: nowrap; padding-inline: 4px 6px; }
+.diff .side { border-left: 1px solid var(--line); }
+.diff .del { background: var(--del); }
+.diff .add { background: var(--add); }
+.diff .none { background: var(--panel); }
+.diff .ignored { color: var(--soft); }
+.diff mark { color: inherit; border-radius: 2px; }
+.diff .del mark { background: var(--del-word); }
+.diff .add mark { background: var(--add-word); }
+.diff .gap td { padding: 0; background: var(--panel); text-align: center; }
+.diff .gap button { width: 100%; min-height: 28px; border: 0; border-radius: 0; background: none; font-size: 13px; color: var(--accent); }
+.unified .no { width: 48px; }
+.unified .sign { width: 22px; padding-inline: 4px 0; user-select: none; }
+#more { margin-top: 14px; }
+@media (max-width: 700px) {
+  .texts { grid-template-columns: 1fr; }
+  .texts textarea { height: 150px; }
+  .diff td { font-size: 12px; padding-inline: 4px; }
+  .diff .no { width: 40px; font-size: 11px; }
+  .unified .no { width: 36px; }
+}
+.diff col.no { width: 62px; } .unified col.no { width: 48px; } .diff col.sign { width: 22px; }
+@media (max-width: 700px) { .diff col.no { width: 40px; } .unified col.no { width: 36px; } }

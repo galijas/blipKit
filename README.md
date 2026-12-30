@@ -10,6 +10,7 @@ A small self-hosted website with tools for networks and servers. Work in progres
 - **Password Generator:** random characters or a passphrase, with presets for servers, SIP secrets and Wi-Fi. One or many at once, with the strength in bits. Made in your browser with `crypto.getRandomValues()`; passwords are never sent, stored or put in the link. The settings are remembered in the browser.
 - **Transfer Time Calculator:** time, size or speed of a copy, with bits and bytes kept apart and a realistic estimate.
 - **chmod Calculator:** permissions as checkboxes, octal and symbolic, with the command and what it means.
+- **Text Diff:** two texts side by side or unified, with changed words marked, and copy as patch. Up to 1 million characters or 20,000 lines each. The texts never leave the browser.
 - No trackers and no accounts.
 
 ## Run it locally

@@ -1,0 +1,23 @@
+<h1>Text Diff</h1>
+<p class="lead">Compared in your browser. The texts are never sent or stored.</p>
+
+<div class="texts">
+<div><label for="a">Original</label><textarea id="a" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" wrap="off" placeholder="Paste the first text"></textarea><p class="hint" id="a-note"></p></div>
+<div><label for="b">Changed</label><textarea id="b" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" wrap="off" placeholder="Paste the second text"></textarea><p class="hint" id="b-note"></p></div>
+</div>
+<div class="bar">
+<button type="button" id="swap">Swap</button>
+<button type="button" id="clear">Clear</button>
+<label><input type="radio" name="view" value="side">Side by side</label>
+<label><input type="radio" name="view" value="unified">Unified</label>
+</div>
+<div class="bar">
+<label><input type="checkbox" id="hide" checked>Hide unchanged lines</label>
+<label><input type="checkbox" id="whitespace">Ignore spaces</label>
+<label><input type="checkbox" id="case">Ignore case</label>
+<label><input type="checkbox" id="blank">Ignore blank lines</label>
+</div>
+
+<div id="status" aria-live="polite"></div>
+<div id="result"></div>
+<noscript><p>This tool runs in your browser and needs JavaScript.</p></noscript>

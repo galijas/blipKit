@@ -1,0 +1,6 @@
+{
+  "name": "Text Diff",
+  "description": "Compare two texts or config files line by line, with changed words marked. Nothing leaves your browser.",
+  "section": "tools",
+  "pages": [{ "path": "/diff", "title": "Text Diff" }]
+}
