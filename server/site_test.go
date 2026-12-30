@@ -75,8 +75,10 @@ func TestRoutes(t *testing.T) {
 		if w.Code != want {
 			t.Errorf("%s: got %d, want %d", path, w.Code, want)
 		}
-		if w.Header().Get("Content-Security-Policy") == "" {
-			t.Errorf("%s: no security policy", path)
+		// Scripts and styles only from this site, never inline.
+		policy := w.Header().Get("Content-Security-Policy")
+		if !strings.Contains(policy, "default-src 'self'") || strings.Contains(policy, "unsafe") || strings.Contains(policy, "*") {
+			t.Errorf("%s: weak security policy %q", path, policy)
 		}
 	}
 }

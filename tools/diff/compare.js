@@ -258,11 +258,12 @@ export function unified(rows) {
 }
 
 // Splits rows into stretches to show and stretches to hide: [from, to, hidden].
-export function fold(rows, hide) {
+// keep tells which unchanged rows are shown anyway.
+export function fold(rows, hide, keep = () => false) {
   if (!hide) return rows.length ? [[0, rows.length, false]] : [];
   const show = new Uint8Array(rows.length);
   rows.forEach((r, i) => {
-    if (r.kind === 'same' || r.kind === 'blank') return;
+    if (r.kind === 'same' || r.kind === 'blank') { if (keep(r)) show[i] = 1; return; }
     for (let k = Math.max(0, i - CONTEXT); k <= Math.min(rows.length - 1, i + CONTEXT); k += 1) show[k] = 1;
   });
   const out = [];

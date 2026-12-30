@@ -2,6 +2,8 @@
 // worker.js. Texts can contain passwords: they only exist in the two boxes and
 // the result, and are always shown as text, never as HTML.
 import { fold, MAX_CHARS, MAX_LINES, splitLines, tooLarge, unified } from './compare.js';
+import { countHidden } from './hidden.js';
+import { sideRow, unifiedRow } from './rows.js';
 import { copyButton, count, el } from '/web/ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -105,7 +107,7 @@ function start() {
   worker.onerror = () => { stop(); problem('The comparison could not be run. Reload the page and try again.'); };
   worker.onmessage = ({ data }) => {
     stop();
-    last = { ...data, A: splitLines(a).lines, B: splitLines(b).lines };
+    last = { ...data, hidden: countHidden(a) + countHidden(b), A: splitLines(a).lines, B: splitLines(b).lines };
     show();
   };
   worker.postMessage({ a, b, options: { whitespace: $('whitespace').checked, case: $('case').checked, blank: $('blank').checked } });
@@ -115,18 +117,21 @@ function start() {
 
 function show() {
   if (!last) return;
-  const { removed, added, patch, cut, endDiffers } = last;
+  const { removed, added, patch, cut, endDiffers, hidden } = last;
   const ignoring = ['whitespace', 'case', 'blank'].some((id) => $(id).checked);
   const end = endDiffers && !$('whitespace').checked ? 'Only one of the texts ends with a line break.' : '';
+  const warning = hidden > 0 && el('p', { class: 'warning' }, el('strong', {}, `${count(hidden)} invisible or text-direction ${hidden === 1 ? 'character' : 'characters'}`),
+    ' in these texts. In the comparison they are shown as their number, such as U+200B. Point at one to see its name.');
   if (!removed && !added) {
-    say(el('p', {}, el('strong', {}, end ? 'All lines are the same.' : ignoring ? 'No differences, apart from what is ignored.' : 'The texts are the same.'), end && ` ${end}`));
-    $('result').replaceChildren();
+    say(el('p', {}, el('strong', {}, end ? 'All lines are the same.' : ignoring ? 'No differences, apart from what is ignored.' : 'The texts are the same.'), end && ` ${end}`), ...(warning ? [warning] : []));
+    if (hidden) draw(); else $('result').replaceChildren();
     return;
   }
   const lines = (n) => `${count(n)} ${n === 1 ? 'line' : 'lines'}`;
   say(...[
     el('p', {}, el('span', { class: 'minus' }, `−${lines(removed)}`), ' ', el('span', { class: 'plus' }, `+${lines(added)}`)),
     patch && copyButton(patch, 'Copy as patch'),
+    warning,
     cut && el('p', { class: 'hint' }, 'These texts are very different, so there may be a shorter way to describe the changes.'),
     end && el('p', { class: 'hint' }, end),
     ignoring && el('p', { class: 'hint' }, 'The patch leaves out ignored differences.'),
@@ -134,44 +139,14 @@ function show() {
   draw();
 }
 
-// The text of a line with its changed parts marked.
-function marked(text, ranges) {
-  if (!ranges?.length) return text;
-  const out = [];
-  let at = 0;
-  for (const [from, to] of ranges) {
-    out.push(text.slice(at, from), el('mark', {}, text.slice(from, to)));
-    at = to;
-  }
-  out.push(text.slice(at));
-  return out.filter((x) => x !== '');
-}
-
-function sideRow(r) {
-  const half = (n, lines, ranges, kind, sign) => {
-    const changed = r.kind === kind || r.kind === 'change';
-    const cls = n === null ? 'none' : changed ? kind : r.kind === 'blank' ? 'ignored' : '';
-    return [el('td', { class: `no ${cls}` }, n === null ? '' : `${n + 1}${changed ? ` ${sign}` : '  '}`),
-      el('td', { class: cls }, n === null ? '' : marked(lines[n], ranges))];
-  };
-  const [no, text] = half(r.b, last.B, r.rb, 'add', '+');
-  no.classList.add('side');
-  return el('tr', {}, half(r.a, last.A, r.ra, 'del', '−'), no, text);
-}
-
-function unifiedRow(r) {
-  const cls = { del: 'del', add: 'add', blank: 'ignored' }[r.kind] ?? '';
-  const number = (n) => el('td', { class: `no ${cls}` }, n === null ? '' : String(n + 1));
-  const text = r.kind === 'add' || r.a === null ? marked(last.B[r.b], r.rb) : marked(last.A[r.a], r.ra);
-  return el('tr', {}, number(r.a), number(r.b), el('td', { class: `sign ${cls}` }, { del: '−', add: '+' }[r.kind] ?? ''), el('td', { class: cls }, text));
-}
-
 // Draws a limited number of rows; the rest follows on request.
 function draw() {
   const side = view() === 'side';
   const rows = side ? last.rows : unified(last.rows);
-  const makeRow = side ? sideRow : unifiedRow;
-  const parts = fold(rows, $('hide').checked);
+  const makeRow = (r) => (side ? sideRow : unifiedRow)(r, last.A, last.B);
+  // Unchanged lines with invisible characters are not hidden.
+  const special = (r) => (r.a !== null && countHidden(last.A[r.a]) > 0) || (r.b !== null && countHidden(last.B[r.b]) > 0);
+  const parts = fold(rows, $('hide').checked, last.hidden ? special : undefined);
   const body = el('tbody');
   // An own row for the widths, since the first line can be a gap.
   const widths = el('colgroup', {}, (side ? ['no', '', 'no', ''] : ['no', 'no', 'sign', '']).map((c) => el('col', { class: c || null })));

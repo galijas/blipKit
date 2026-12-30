@@ -67,6 +67,7 @@ test('unified view and hidden lines', () => {
   other[15] = 'something else';
   const r = d.compare(long.join('\n'), other.join('\n'), NONE).rows;
   assert.deepEqual(d.fold(r, true), [[0, 12, true], [12, 20, false], [20, 31, true]]);
+  assert.deepEqual(d.fold(r, true, (x) => x.a === 5), [[0, 5, true], [5, 6, false], [6, 12, true], [12, 20, false], [20, 31, true]]);
   assert.deepEqual(d.fold(r, false), [[0, 31, false]]);
   assert.deepEqual(d.fold(d.compare('a\n', 'a\n', NONE).rows, true), [[0, 1, false]]);
 });
@@ -145,7 +146,7 @@ test('size limits', () => {
 });
 
 test('texts are never stored, sent or put in the link', () => {
-  for (const file of ['compare.js', 'worker.js', 'diff.js']) {
+  for (const file of ['compare.js', 'hidden.js', 'rows.js', 'worker.js', 'diff.js']) {
     const code = readFileSync(new URL(file, import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
     for (const bad of ['sessionStorage', 'indexedDB', 'cookie', 'location', 'history', 'fetch', 'XMLHttpRequest', 'sendBeacon', 'console', 'innerHTML', 'insertAdjacentHTML']) {
       assert.ok(!code.includes(bad), `${file} uses ${bad}`);
