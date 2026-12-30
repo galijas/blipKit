@@ -53,6 +53,7 @@ func TestRoutes(t *testing.T) {
 		"/chmod":                       200,
 		"/diff":                        200,
 		"/tools/diff/worker.js":        200,
+		"/wireguard":                   200,
 		"/tools/timezones/places.js":   200,
 		"/web/ip.js":                   200,
 		"/web/ip.test.js":              404,

@@ -1,0 +1,6 @@
+{
+  "name": "WireGuard Config Generator",
+  "description": "Ready-made configs, keys and QR codes for a WireGuard server and its clients, made in your browser.",
+  "section": "tools",
+  "pages": [{ "path": "/wireguard", "title": "WireGuard Config Generator" }]
+}

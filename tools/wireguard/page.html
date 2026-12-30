@@ -1,0 +1,29 @@
+<h1>WireGuard Config Generator</h1>
+<p class="lead">Keys and configs are made in your browser. They are never sent or stored.</p>
+
+<div id="unsupported" class="error" role="alert"></div>
+<form id="form" autocomplete="off" novalidate>
+<div class="fields">
+<div class="field wide"><label for="endpoint">Endpoint</label><input id="endpoint" placeholder="vpn.example.com" autocapitalize="none" autocorrect="off" spellcheck="false"><p class="hint">Public name or IP address of the server.</p></div>
+<div class="field port"><label for="port">Port</label><input id="port" value="51820" inputmode="numeric"><p class="hint">UDP</p></div>
+<div class="field"><label for="subnet4">IPv4 tunnel subnet</label><input id="subnet4" class="mono" value="10.8.0.0/24" spellcheck="false"><p class="hint">Must not be in use on either side.</p></div>
+<div class="field"><label for="subnet6">IPv6 tunnel subnet</label><input id="subnet6" class="mono" placeholder="Optional" autocapitalize="none" spellcheck="false"><p class="hint"><button type="button" id="random6" class="small">Suggest a private one</button></p></div>
+<div class="field"><label for="names">Clients</label><textarea id="names" rows="4" placeholder="laptop&#10;phone" autocapitalize="none" autocorrect="off" spellcheck="false"></textarea><p class="hint">One name per line, up to 50.</p></div>
+<div class="field"><label for="dns">DNS for the clients</label><input id="dns" class="mono" placeholder="Optional" autocapitalize="none" spellcheck="false"><p class="hint">IP addresses, separated by commas.</p></div>
+</div>
+<fieldset>
+<legend>Send through the tunnel</legend>
+<label><input type="radio" name="tunnel" value="split" checked>Only the VPN and chosen networks (split tunnel)</label>
+<label><input type="radio" name="tunnel" value="full">All traffic (full tunnel)</label>
+</fieldset>
+<div class="field" id="more-networks"><label for="networks">More networks behind the server</label><input id="networks" class="mono" placeholder="192.168.1.0/24" autocapitalize="none" spellcheck="false"><p class="hint">Optional, separated by commas.</p></div>
+<div class="checks">
+<label><input type="checkbox" id="preshared">Preshared keys (extra protection)</label>
+<label><input type="checkbox" id="keepalive">Clients are behind NAT (PersistentKeepalive = 25)</label>
+</div>
+<button id="generate">Generate</button>
+</form>
+
+<div id="status" aria-live="polite"></div>
+<div id="result"></div>
+<noscript><p>This tool runs in your browser and needs JavaScript.</p></noscript>

@@ -11,6 +11,7 @@ A small self-hosted website with tools for networks and servers. Work in progres
 - **Transfer Time Calculator:** time, size or speed of a copy, with bits and bytes kept apart and a realistic estimate.
 - **chmod Calculator:** permissions as checkboxes, octal and symbolic, with the command and what it means.
 - **Text Diff:** two texts side by side or unified, with changed words marked, and copy as patch. Up to 1 million characters or 20,000 lines each. The texts never leave the browser.
+- **WireGuard Config Generator:** a server and up to 50 clients, IPv4 and IPv6, full or split tunnel, with keys, QR codes and example commands for Ubuntu. Keys are made with the browser's Web Crypto and never leave it, so the site must run on `https://` or `localhost`. QR codes use [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT), included in the repo.
 - No trackers and no accounts.
 
 ## Run it locally
