@@ -68,7 +68,7 @@ function showCalculate() {
     note,
     el('div', { class: 'head' }, el('p', { class: 'answer mono' }, name), copyButton(name)),
     values([
-      ['Address type', type],
+      ['Address type', /private/i.test(type) ? el('span', { class: 'private' }, type) : type],
       ['Network', text(net, net.first)],
       ['Prefix length', `/${net.prefix}`],
       ['Subnet mask', v4 ? mask : null],

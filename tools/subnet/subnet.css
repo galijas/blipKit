@@ -11,6 +11,7 @@ fieldset label, .check { font-weight: 400; }
 #result section { margin-top: 32px; }
 #result h2 { margin-bottom: 8px; }
 .head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-bottom: 8px; }
+.private { color: var(--bad); }
 .more { margin-top: 14px; }
 #result .head .answer { margin: 0; }
 textarea::placeholder { color: var(--soft); opacity: .75; }

@@ -39,7 +39,7 @@ The owner is comfortable with Linux, networking and SIP, but is not a full-time 
 
 ## Look
 
-- The main result first, in the shared class `answer` (accent colour), the rest under "More details". Red (`--bad`) is only for errors and warnings; exceptions: weekends in the time zone calendar, removed lines in Text Diff. Calculate nothing until the visitor types; examples are placeholders only.
+- The main result first, in the shared class `answer` (accent colour), the rest under "More details". Red (`--bad`) is only for errors and warnings; exceptions: private address types in Subnet Tools, weekends in the time zone calendar, removed lines in Text Diff. Calculate nothing until the visitor types; examples are placeholders only.
 - Thin and quiet: weight 400 or 500 (nothing bolder), 1px lines in `--line`, input borders in `--field`, control height `--control`.
 - Check light, dark and phone width (360 px).
 - Dates are DD/MM/YYYY and weeks start on Monday. Tool names are capitalised.
