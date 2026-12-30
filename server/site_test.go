@@ -34,44 +34,49 @@ func TestRoutes(t *testing.T) {
 	}
 	h := site
 	for path, want := range map[string]int{
-		"/":                            200,
-		"/subnet":                      302,
-		"/subnet/calculate":            200,
-		"/subnet/split":                200,
-		"/subnet/ranges":               200,
-		"/storage":                     302,
-		"/storage/raid":                200,
-		"/storage/zfs":                 200,
-		"/lookup":                      200,
-		"/tools/lookup/query.js":       200,
-		"/myip":                        200,
-		"/api/myip":                    200,
-		"/api/nothing":                 404,
-		"/timezones":                   200,
-		"/password":                    200,
-		"/transfer":                    200,
-		"/chmod":                       200,
-		"/diff":                        200,
-		"/tools/diff/worker.js":        200,
-		"/power/poe":                   200,
-		"/power/ups":                   200,
-		"/tools/timezones/places.js":   200,
-		"/web/ip.js":                   200,
-		"/web/ip.test.js":              404,
-		"/tools/subnet/rows.js":        200,
-		"/tools/subnet/export.test.js": 404,
-		"/tools/subnet/tool.json":      404,
-		"/tools/subnet/..%2f..%2fx.js": 404,
-		"/web/style.css":               200,
-		"/web/theme.js":                200,
-		"/web/menu.js":                 200,
-		"/web/theme.css":               200,
-		"/about":                       200,
-		"/nothing-here":                404,
-		"/site.config.json":            404,
-		"/images/.gitkeep":             404,
-		"/images/..%2f..%2fREADME.md":  404,
-		"/%2e%2e%2fsite.config":        404,
+		"/":                               200,
+		"/subnet":                         302,
+		"/subnet/calculate":               200,
+		"/subnet/split":                   200,
+		"/subnet/ranges":                  200,
+		"/storage":                        302,
+		"/storage/raid":                   200,
+		"/storage/zfs":                    200,
+		"/lookup":                         200,
+		"/tools/lookup/query.js":          200,
+		"/myip":                           200,
+		"/api/myip":                       200,
+		"/api/nothing":                    404,
+		"/timezones":                      200,
+		"/password":                       200,
+		"/transfer":                       200,
+		"/chmod":                          200,
+		"/diff":                           200,
+		"/tools/diff/worker.js":           200,
+		"/power/poe":                      200,
+		"/power/ups":                      200,
+		"/tools/timezones/places.js":      200,
+		"/web/ip.js":                      200,
+		"/web/ip.test.js":                 404,
+		"/tools/subnet/rows.js":           200,
+		"/tools/subnet/export.test.js":    404,
+		"/tools/subnet/tool.json":         404,
+		"/tools/subnet/..%2f..%2fx.js":    404,
+		"/web/style.css":                  200,
+		"/web/theme.js":                   200,
+		"/web/menu.js":                    200,
+		"/web/icon.svg":                   404,
+		"/web/icons/sprite.svg":           200,
+		"/web/icons/blipkit.svg":          200,
+		"/web/icons/blipkit.ico":          200,
+		"/web/icons/apple-touch-icon.png": 200,
+		"/web/theme.css":                  200,
+		"/about":                          200,
+		"/nothing-here":                   404,
+		"/site.config.json":               404,
+		"/images/.gitkeep":                404,
+		"/images/..%2f..%2fREADME.md":     404,
+		"/%2e%2e%2fsite.config":           404,
 	} {
 		w := get(t, h, path)
 		if w.Code != want {
@@ -210,5 +215,53 @@ func TestMenuListsEveryTool(t *testing.T) {
 		if shown := strings.Contains(page, `class="tagline">`+cfg.Tagline); shown != (path == "/") {
 			t.Errorf("%s: tagline shown: %v", path, shown)
 		}
+	}
+}
+
+func TestIcons(t *testing.T) {
+	site, err := newSite("..", testBackend(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg, tools, err := loadConfig("..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	icon := func(name string) string {
+		return `<svg class="icon" width="24" height="24" aria-hidden="true"><use href="/web/icons/sprite.svg#` + name + `"/></svg>`
+	}
+	home := get(t, site, "/").Body.String()
+	_, menu, _ := strings.Cut(home, `<details id="menu">`)
+	menu, body, _ := strings.Cut(menu, "</details>")
+	for _, tool := range tools {
+		if strings.Count(menu, icon(tool.ID)) != 1 || strings.Count(body, icon(tool.ID)) != 1 {
+			t.Errorf("%s: icon missing in the menu or on the homepage", tool.ID)
+		}
+		for _, p := range tool.Pages {
+			if !strings.Contains(get(t, site, p.Path).Body.String(), `<h1 class="with-icon">`+icon(tool.ID)) {
+				t.Errorf("%s: no icon beside the title", p.Path)
+			}
+		}
+	}
+	if n := strings.Count(home, icon("apps")); n != len(cfg.Apps) {
+		t.Errorf("%d app icons for %d apps", n, len(cfg.Apps))
+	}
+	if strings.Contains(home, "<img") {
+		t.Error("icons must not be loaded with <img>")
+	}
+	for path, want := range map[string]string{"sprite.svg": "image/svg+xml", "blipkit.svg": "image/svg+xml", "blipkit.ico": "image/", "apple-touch-icon.png": "image/png"} {
+		if got := get(t, site, "/web/icons/"+path).Header().Get("Content-Type"); !strings.HasPrefix(got, want) {
+			t.Errorf("%s is sent as %q", path, got)
+		}
+	}
+}
+
+func TestToolWithoutIcon(t *testing.T) {
+	site, err := newSite(makeRoot(t, `{"name":"x","colours":{"accentLight":"#000000","accentDark":"#ffffff"},"tools":["demo"]}`), testBackend(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if page := get(t, site, "/demo").Body.String(); strings.Contains(page, "sprite.svg") || !strings.Contains(page, "<h1>Demo</h1>") {
+		t.Error("a tool without an icon should keep its plain title")
 	}
 }

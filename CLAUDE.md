@@ -7,7 +7,7 @@ The owner is comfortable with Linux, networking and SIP, but is not a full-time 
 ## Layout
 
 - `server/`: one Go program. Serves the pages and the small API on 127.0.0.1, behind Caddy.
-- `web/`: shared page shell, styles (`style.css`), helpers (`ui.js`) and IP maths (`ip.js`). Files must also be listed in `server/site.go` to be served.
+- `web/`: shared page shell, styles (`style.css`), helpers (`ui.js`), IP maths (`ip.js`) and icons (`icons/`; line icons only from `sprite.svg` with `<use>`, never `<img>`). Files must also be listed in `server/site.go` to be served.
 - `tools/<name>/`: one folder per tool: `tool.json`, `page.html`, `<name>.js`, `<name>.css`, logic modules and `*.test.js`.
 - `site.config.json` and `content/`: the only places for personal settings and pages. The `tools` list switches tools on and off and sets their order.
 

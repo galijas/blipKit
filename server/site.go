@@ -31,8 +31,29 @@ type view struct {
 var (
 	contentName = regexp.MustCompile(`^[a-z0-9-]+$`)
 	firstH1     = regexp.MustCompile(`(?is)<h1[^>]*>(.*?)</h1>`)
+	symbolID    = regexp.MustCompile(`<symbol id="([a-z0-9-]+)"`)
 	anyTag      = regexp.MustCompile(`<[^>]*>`)
 )
+
+// loadIcons returns a function that gives the icon of a tool, or nothing if the
+// sprite has none with that name. The icons are hidden from screen readers,
+// because the name is always next to them.
+func loadIcons(root string) (func(string) template.HTML, error) {
+	sprite, err := os.ReadFile(filepath.Join(root, "web/icons/sprite.svg"))
+	if err != nil {
+		return nil, err
+	}
+	known := map[string]bool{}
+	for _, m := range symbolID.FindAllSubmatch(sprite, -1) {
+		known[string(m[1])] = true
+	}
+	return func(name string) template.HTML {
+		if !known[name] {
+			return ""
+		}
+		return template.HTML(`<svg class="icon" width="24" height="24" aria-hidden="true"><use href="/web/icons/sprite.svg#` + name + `"/></svg>`)
+	}, nil
+}
 
 // newSite builds the handler for one loaded configuration.
 func newSite(root string, b *backend) (http.Handler, error) {
@@ -40,7 +61,11 @@ func newSite(root string, b *backend) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
-	tpl, err := template.ParseFiles(
+	icon, err := loadIcons(root)
+	if err != nil {
+		return nil, err
+	}
+	tpl, err := template.New("").Funcs(template.FuncMap{"icon": icon}).ParseFiles(
 		filepath.Join(root, "web/layout.html"), filepath.Join(root, "web/home.html"))
 	if err != nil {
 		return nil, err
@@ -119,6 +144,9 @@ func newSite(root string, b *backend) (http.Handler, error) {
 		if err != nil {
 			return nil, err
 		}
+		if i := icon(t.ID); i != "" {
+			body = bytes.Replace(body, []byte("<h1>"), []byte(`<h1 class="with-icon">`+i), 1)
+		}
 		for _, p := range t.Pages {
 			v := base
 			v.Title, v.Desc, v.Path, v.ToolID = p.Title, t.Description, p.Path, t.ID
@@ -150,7 +178,8 @@ func newSite(root string, b *backend) (http.Handler, error) {
 		})
 	}
 
-	for _, f := range []string{"style.css", "ui.js", "ip.js", "theme.js", "menu.js", "icon.svg"} {
+	for _, f := range []string{"style.css", "ui.js", "ip.js", "theme.js", "menu.js",
+		"icons/sprite.svg", "icons/blipkit.svg", "icons/blipkit.ico", "icons/apple-touch-icon.png"} {
 		mux.HandleFunc("GET /web/"+f, func(w http.ResponseWriter, r *http.Request) {
 			http.ServeFile(w, r, filepath.Join(root, "web", f))
 		})

@@ -3,7 +3,7 @@
 <h2>Tools</h2>
 <ul class="cards">
 {{range .Cards}}<li class="card{{if .Planned}} planned{{end}}">
-<h3>{{if .Planned}}{{.Name}}{{else}}<a href="{{.Path}}">{{.Name}}</a>{{end}}</h3>
+<h3 class="with-icon">{{icon .ID}}{{if .Planned}}{{.Name}}{{else}}<a href="{{.Path}}">{{.Name}}</a>{{end}}</h3>
 <p>{{.Description}}</p>
 {{if .Planned}}<p class="soon">Coming soon</p>{{end}}
 </li>
@@ -13,7 +13,7 @@
 
 {{range .Sections}}
 <section id="{{.ID}}">
-<h2>{{.Name}}</h2>
+<h2 class="with-icon">{{icon .ID}}{{.Name}}</h2>
 <div class="row{{if .Planned}} planned{{end}}">
 <p>{{.Description}}</p>
 {{if .Planned}}<p class="soon">Coming soon</p>{{else}}<a class="button" href="{{.Path}}">Open {{.Name}}</a>{{end}}
@@ -25,7 +25,7 @@
 <section id="apps">
 <h2>Apps</h2>
 {{range .Site.Apps}}<div class="row">
-<div><h3>{{.Name}}</h3>
+<div><h3 class="with-icon">{{icon "apps"}}{{.Name}}</h3>
 <p>{{.Description}}</p>
 {{if .Homepage}}<p><a href="{{.Homepage}}">About {{.Name}}</a></p>{{end}}</div>
 <div class="downloads">{{range .Downloads}}<a class="button" href="{{.URL}}">{{.Label}}</a>{{end}}</div>

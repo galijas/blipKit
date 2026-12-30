@@ -47,6 +47,9 @@ Create `tools/<name>/` and add `<name>` to `tools` in `site.config.json`:
 - `page.html`: the content of the page. Header and footer are added around it.
 - `<name>.js` and `<name>.css`: loaded on the tool's pages. Shared helpers are in `web/ui.js`.
 - `*.test.js`: tests. They are not served.
+- Icon: a `<symbol>` with the id `<name>` in `web/icons/sprite.svg`, 24 x 24, lines in `currentColor` and one dot in `var(--accent)`. Without it, the tool has no icon. `apps` is the icon of every entry in the Apps section.
+
+The site's own icon is `blipkit.svg`, `blipkit.ico` and `apple-touch-icon.png` in the same folder.
 
 ## Tests
 

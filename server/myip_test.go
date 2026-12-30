@@ -118,7 +118,7 @@ func TestMyIPPage(t *testing.T) {
 			t.Errorf("%s: got %q", agent, w.Body)
 		}
 	}
-	if w := ask(site, "/myip", from, "Mozilla/5.0", "text/html"); !strings.Contains(w.Body.String(), "<h1>") {
+	if w := ask(site, "/myip", from, "Mozilla/5.0", "text/html"); !strings.Contains(w.Body.String(), "<h1") {
 		t.Error("a browser did not get the page")
 	}
 	w := ask(site, "/api/myip", from, "", "")
