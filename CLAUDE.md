@@ -7,7 +7,7 @@ The owner is comfortable with Linux, networking and SIP, but is not a full-time 
 ## Layout
 
 - `server/`: one Go program. Serves the pages and the small API on 127.0.0.1, behind Caddy.
-- `install.sh` and `deploy/`: install and update on Ubuntu, and the systemd files it uses. Check with `shellcheck`, and test on a throwaway virtual machine, including a reboot and a failing update.
+- `install.sh` and `deploy/`: install and update on Ubuntu, the systemd files it uses, and `secure.sh` (SSH, firewall, updates). `dev/test-install.sh` tests it on GitHub for every push. Not covered there, so try by hand on a virtual machine after changes: a reboot, and confirming a new SSH port with a real login.
 - `web/`: shared page shell, styles (`style.css`), helpers (`ui.js`), IP maths (`ip.js`) and icons (`icons/`; line icons only from `sprite.svg` with `<use>`, never `<img>`; only the logo in the header is an image). Files must also be listed in `server/site.go` to be served.
 - `tools/<name>/`: one folder per tool: `tool.json`, `page.html`, `<name>.js`, `<name>.css`, logic modules and `*.test.js`.
 - `site.config.json` and `content/`: the only places for personal settings and pages. The `tools` list switches tools on and off and sets their order.

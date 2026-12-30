@@ -89,7 +89,9 @@ ask_security() {
   if [ -n "$OPT_PORT" ]; then
     check_port "$OPT_PORT" || die "The SSH port was not accepted."
   elif [ -z "$YES" ]; then
-    note "SSH uses port $SSH_OLD. Another one, such as 822, keeps most bots out of the log."
+    if [ "$SSH_OLD" = 22 ]; then
+      note "SSH uses port 22. Another one, such as 822, keeps most bots out of the log."
+    fi
     while true; do
       ask "SSH port (Enter: keep $SSH_OLD):"
       OPT_PORT=${REPLY:-$SSH_OLD}
@@ -148,7 +150,7 @@ add_key() {
 restart_ssh() {
   systemctl daemon-reload # the socket takes its ports from sshd's settings
   if systemctl is-active -q ssh.socket; then
-    systemctl stop ssh.service # open sessions stay
+    systemctl stop ssh.service 2>/dev/null # open sessions stay
     systemctl restart ssh.socket
   else
     systemctl restart ssh.service

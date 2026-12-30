@@ -22,7 +22,7 @@ You need a server with Ubuntu 24.04 or 26.04 and a domain name that leads to it.
     cd blipKit
     sudo ./install.sh
 
-It asks for the domain, an optional email address for Let's Encrypt, and whether to use the two extra names for What's My IP. Then it compiles blipKit, installs [Caddy](https://caddyserver.com) for HTTPS and downloads the IP databases. `./install.sh --help` lists the options for installing without questions.
+It asks for the domain, an optional email address for Let's Encrypt, whether to use the two extra names for What's My IP, and whether to secure the server too. Then it compiles blipKit, installs [Caddy](https://caddyserver.com) for HTTPS and downloads the IP databases. `./install.sh --help` lists the options for installing without questions.
 
 To update, or after changing `site.config.json` or `content/`:
 
@@ -35,6 +35,21 @@ It keeps your answers. If the new version does not start, the previous one is pu
 - **After a restart** of the server everything starts by itself, and both blipKit and Caddy start again after a crash. The IP databases are updated every month.
 - **Logs:** `journalctl -u blipkit` and `journalctl -u caddy`. There is no log of visits.
 - **Your own Caddy sites** stay: blipKit gets its own file, `/etc/caddy/blipkit.caddy`.
+
+### Secure the server
+
+Answer yes during the install, or run `sudo ./install.sh --harden` later. It needs your public SSH key.
+
+- **SSH:** keys only, no passwords, and another port if you like.
+- **Firewall** (`ufw`): only SSH, 80 and 443 can be reached. If your provider has its own firewall, open the same ports there: SSH, 80 and 443 as TCP, and 443 as UDP for HTTP/3.
+- **Updates:** security updates install themselves, Caddy included. If one needs it, the server restarts at 04:00 by its own clock.
+- **Swap:** 1 GB, if the server has less than 2 GB of memory and no swap.
+
+You cannot lock yourself out by accident: the script asks you to log in from a second window, and only then closes the old way in. Without that login, SSH and the firewall go back by themselves after 5 minutes, also if the connection breaks or the server restarts.
+
+### Remove it
+
+`sudo ./install.sh --uninstall` removes blipKit, and Caddy if blipKit installed it. SSH, firewall and update settings stay.
 
 ## Run it locally
 
@@ -80,6 +95,8 @@ The site's own icon is `blipkit.svg`, `blipkit.ico` and `apple-touch-icon.png` i
     cd server && go vet ./... && go test ./...
 
 Node.js is only needed for the tests.
+
+`dev/test-install.sh` tests `install.sh`. It changes the whole system, so run it only on a throwaway machine. GitHub runs everything for each push, on Ubuntu 24.04 and 26.04, amd64 and arm64.
 
 ## Font
 
