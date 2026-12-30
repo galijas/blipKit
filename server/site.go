@@ -24,6 +24,7 @@ type view struct {
 	ToolID   string // set on tool pages; loads that tool's css and js
 	Cards    []Tool
 	Sections []Tool
+	Menu     []Tool // every tool that can be opened, in the order of the homepage
 	Body     template.HTML
 }
 
@@ -50,6 +51,12 @@ func newSite(root string, b *backend) (http.Handler, error) {
 			base.Sections = append(base.Sections, t)
 		} else {
 			base.Cards = append(base.Cards, t)
+		}
+	}
+
+	for _, t := range append(slices.Clone(base.Cards), base.Sections...) {
+		if !t.Planned {
+			base.Menu = append(base.Menu, t)
 		}
 	}
 
@@ -143,7 +150,7 @@ func newSite(root string, b *backend) (http.Handler, error) {
 		})
 	}
 
-	for _, f := range []string{"style.css", "ui.js", "ip.js", "theme.js", "icon.svg"} {
+	for _, f := range []string{"style.css", "ui.js", "ip.js", "theme.js", "menu.js", "icon.svg"} {
 		mux.HandleFunc("GET /web/"+f, func(w http.ResponseWriter, r *http.Request) {
 			http.ServeFile(w, r, filepath.Join(root, "web", f))
 		})

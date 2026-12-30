@@ -26,13 +26,23 @@ a { color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .top { border-bottom: 1px solid var(--line); }
-.top .wrap { display: flex; gap: 4px 20px; align-items: center; padding-block: 10px; }
+.top .wrap { position: relative; display: flex; gap: 4px 20px; align-items: center; padding-block: 10px; }
 .brand { font-size: 18px; font-weight: 700; line-height: 1.55; letter-spacing: 0; margin: 0; }
 .brand, .brand a { color: var(--ink); text-decoration: none; }
-.tagline { flex: 1; margin: 0; max-width: none; font-size: 15px; line-height: 1.4; color: var(--soft); }
+.tagline { margin: 0; max-width: none; font-size: 15px; line-height: 1.4; color: var(--soft); }
 nav { display: flex; flex-wrap: wrap; gap: 0 22px; }
 nav a { color: var(--soft); text-decoration: none; padding-block: 6px; }
 nav a:hover { color: var(--ink); }
+#menu { margin: 0 0 0 auto; flex: none; }
+#menu summary { font-weight: 400; color: var(--soft); padding: 8px 6px; }
+#menu summary:hover, #menu[open] summary { color: var(--ink); }
+#menu ul {
+  position: absolute; z-index: 20; top: calc(100% - 4px); right: 20px; width: min(280px, calc(100vw - 40px)); max-height: calc(100vh - 80px); overflow-y: auto;
+  margin: 0; padding: 6px; list-style: none; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / .18);
+}
+#menu a { display: block; padding: 8px 12px; border-radius: 5px; color: var(--ink); text-decoration: none; }
+#menu a:hover { background: var(--panel); color: var(--accent); }
+#menu a[aria-current] { font-weight: 600; background: var(--panel); }
 #theme { flex: none; width: 40px; padding: 0; border-color: transparent; color: var(--soft); }
 #theme:hover { color: var(--ink); border-color: var(--line); }
 #theme svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -111,8 +121,7 @@ summary { cursor: pointer; font-weight: 600; padding-block: 6px; }
 @media (max-width: 560px) {
   main { padding-top: 24px; }
   .top .wrap { flex-wrap: wrap; }
-  .brand { margin-right: auto; }
-  .tagline { order: 1; flex: 1 0 100%; } /* under the name and the mode button */
+  .tagline { order: 1; flex: 1 0 100%; } /* under the name and the menu */
   h1 { font-size: 27px; }
   .values { grid-template-columns: 1fr; }
   .values dt { border: 0; padding-bottom: 0; font-size: 14px; }

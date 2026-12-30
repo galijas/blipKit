@@ -64,6 +64,7 @@ func TestRoutes(t *testing.T) {
 		"/tools/subnet/..%2f..%2fx.js": 404,
 		"/web/style.css":               200,
 		"/web/theme.js":                200,
+		"/web/menu.js":                 200,
 		"/web/theme.css":               200,
 		"/about":                       200,
 		"/nothing-here":                404,
@@ -181,6 +182,33 @@ func TestAboutPageSaysWhatUsesTheServer(t *testing.T) {
 		item := "<li>" + tool.Name
 		if strings.Contains(server, item) != usesServer[tool.ID] || strings.Contains(browser, item) == usesServer[tool.ID] {
 			t.Errorf("%s is not listed in the right section", tool.Name)
+		}
+	}
+}
+
+func TestMenuListsEveryTool(t *testing.T) {
+	site, err := newSite("..", testBackend(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg, tools, err := loadConfig("..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"/", "/about", "/power/ups", "/no-such-page"} {
+		page := get(t, site, path).Body.String()
+		_, rest, _ := strings.Cut(page, `<details id="menu">`)
+		menu, _, _ := strings.Cut(rest, "</details>")
+		for _, tool := range tools {
+			if !tool.Planned && !strings.Contains(menu, `<a href="`+tool.Path()+`"`) {
+				t.Errorf("%s: %s is not in the menu", path, tool.Name)
+			}
+		}
+		if marked := strings.Contains(menu, `<a href="/power/poe" aria-current="page">`); marked != (path == "/power/ups") {
+			t.Errorf("%s: current tool marked: %v", path, marked)
+		}
+		if shown := strings.Contains(page, `class="tagline">`+cfg.Tagline); shown != (path == "/") {
+			t.Errorf("%s: tagline shown: %v", path, shown)
 		}
 	}
 }

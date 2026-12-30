@@ -25,7 +25,7 @@ Then open <http://127.0.0.1:8080>. With `-dev`, edits to pages and config show u
 
 ## Configure
 
-- `site.config.json`: name, tagline, domain, accent colours, enabled tools and their order, apps, footer links. Mistakes stop the server with a message that says what is wrong.
+- `site.config.json`: name, tagline (shown on the homepage), domain, accent colours, enabled tools and their order, apps, footer links. Mistakes stop the server with a message that says what is wrong.
 - `ipv4Host` and `ipv6Host`: optional. A browser connects with either IPv4 or IPv6, so What's My IP needs two extra names to show both, such as `ipv4.example.com` with only an A record and `ipv6.example.com` with only an AAAA record. Leave them empty to show just the address the visitor connected with.
 - `content/`: your own pages. `content/about.html` becomes `/about`. That page says which tools use the server, so update it if you add or remove tools. Images in `content/images/` are served under `/images/`.
 
