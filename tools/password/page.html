@@ -2,20 +2,20 @@
 <p class="lead">Made in your browser. Passwords are never sent or stored.</p>
 
 <form id="form" autocomplete="off" novalidate>
-<fieldset class="presets">
+<fieldset>
+<legend>Type</legend>
+<label><input type="radio" name="mode" value="characters" checked>Random characters</label>
+<label><input type="radio" name="mode" value="phrase">Passphrase</label>
+</fieldset>
+<fieldset data-mode="characters">
 <legend>Made for</legend>
 <label><input type="radio" name="preset" value="server" checked>Server</label>
 <label><input type="radio" name="preset" value="sip">SIP secret</label>
 <label><input type="radio" name="preset" value="wifi">Wi-Fi</label>
-<label><input type="radio" name="preset" value="phrase">Passphrase</label>
 </fieldset>
 <p class="hint" id="about"></p>
 
 <div class="options">
-<div class="field">
-<label for="mode">Type</label>
-<select id="mode"><option value="characters">Random characters</option><option value="phrase">Passphrase</option></select>
-</div>
 <div class="field short" data-mode="characters">
 <label for="length">Length</label>
 <input id="length" type="number" min="6" max="128">

@@ -2,71 +2,54 @@
 // and, after pressing Copy, on the clipboard: not in the link, not in storage.
 // Only the settings of the form are remembered (settings.js).
 import { copyButton, count, el, info } from '/web/ui.js';
-import { characters, GROUPS, LIMITS, phrase, PRESETS, rate, readNumber, strength } from './generate.js';
+import { characters, GROUPS, LIMITS, phrase, PHRASE, PRESETS, rate, readNumber, strength } from './generate.js';
 import { load, save } from './settings.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('form');
 const result = $('result');
-const presets = () => [...document.querySelectorAll('input[name=preset]')];
+const radios = (name) => [...form.querySelectorAll(`input[name=${name}]`)];
+const chosen = (name) => radios(name).find((r) => r.checked)?.value ?? '';
+const choose = (name, value) => radios(name).forEach((r) => { r.checked = r.value === value; });
 
 const ABOUT = {
   server: 'For accounts, databases and services. The symbols are ones that rarely cause trouble in shells and config files.',
   sip: 'Letters and digits only, because some phones and PBXs do not accept symbols.',
   wifi: 'Easy to read and type on a phone or TV. Wi-Fi passwords can have 8 to 63 characters.',
-  phrase: 'Easy to remember and type, such as for a password manager or disk encryption.',
+  phrase: 'Easy to remember and type, such as for a password manager or disk encryption. Six words also fit into a Wi-Fi password.',
 };
+const SWITCHES = [...Object.keys(GROUPS), 'clear', 'capitals', 'digit'];
 
 let words; // loaded the first time a passphrase is wanted
 let run = 0;
 
-function apply(name) {
+function applyPreset(name) {
   const p = PRESETS[name];
-  $('mode').value = p.mode;
-  if (p.mode === 'characters') {
-    $('length').value = p.length;
-    for (const g of Object.keys(GROUPS)) $(g).checked = p.groups.includes(g);
-    $('clear').checked = p.clear;
-  } else {
-    $('words').value = p.words;
-    $('separator').value = p.separator;
-    $('capitals').checked = p.capitals;
-    $('digit').checked = p.digit;
-  }
-  $('about').textContent = ABOUT[name];
+  $('length').value = p.length;
+  for (const g of Object.keys(GROUPS)) $(g).checked = p.groups.includes(g);
+  $('clear').checked = p.clear;
 }
-
-// Fills in what the current type needs, if no preset has done so yet.
-function fillGaps() {
-  if ($('mode').value === 'phrase' && !$('words').value) {
-    const p = PRESETS.phrase;
-    $('words').value = p.words;
-    $('separator').value = p.separator;
-  }
-}
-
-const SWITCHES = [...Object.keys(GROUPS), 'clear', 'capitals', 'digit'];
 
 function restore() {
-  apply('server'); // for anything that was not saved
   const saved = load();
-  for (const id of ['mode', 'separator', ...Object.keys(LIMITS)]) if (id in saved) $(id).value = saved[id];
+  applyPreset('server'); // for anything that was not saved
+  $('words').value = PHRASE.words;
+  $('separator').value = PHRASE.separator;
+  for (const id of ['separator', ...Object.keys(LIMITS)]) if (id in saved) $(id).value = saved[id];
   for (const id of SWITCHES) if (id in saved) $(id).checked = saved[id];
-  const preset = saved.preset ?? 'server';
-  presets().forEach((r) => { r.checked = r.value === preset; });
-  $('about').textContent = ABOUT[preset] ?? '';
-  fillGaps();
+  choose('mode', saved.mode ?? 'characters');
+  choose('preset', saved.preset ?? (saved.mode ? '' : 'server'));
 }
 
 function remember() {
-  const settings = { preset: presets().find((r) => r.checked)?.value ?? '', mode: $('mode').value, separator: $('separator').value };
+  const settings = { preset: chosen('preset'), mode: chosen('mode'), separator: $('separator').value };
   for (const id of Object.keys(LIMITS)) settings[id] = readNumber($(id).value, id);
   for (const id of SWITCHES) settings[id] = $(id).checked;
   save(settings);
 }
 
 function readOptions() {
-  const mode = $('mode').value;
+  const mode = chosen('mode');
   const number = (id, label) => {
     const n = readNumber($(id).value, id);
     if (n === null) throw new Error(`${label} must be a number from ${LIMITS[id][0]} to ${LIMITS[id][1]}.`);
@@ -84,8 +67,9 @@ function readOptions() {
 async function generate() {
   run += 1;
   const id = run;
-  const mode = $('mode').value;
+  const mode = chosen('mode');
   document.querySelectorAll('[data-mode]').forEach((n) => { n.hidden = n.dataset.mode !== mode; });
+  $('about').textContent = ABOUT[mode === 'phrase' ? mode : chosen('preset')] ?? '';
   let options;
   try {
     options = readOptions();
@@ -120,13 +104,9 @@ function show(list, bits) {
 
 form.addEventListener('submit', (e) => { e.preventDefault(); generate(); });
 form.addEventListener('input', (e) => {
-  if (e.target.name === 'preset') {
-    apply(e.target.value);
-  } else if (e.target.id !== 'count') {
-    presets().forEach((r) => { r.checked = false; }); // no longer the preset
-    $('about').textContent = '';
-    fillGaps();
-  }
+  if (e.target.name === 'preset') applyPreset(e.target.value);
+  // Changing the length or the kinds of characters makes it your own version.
+  else if (e.target.name !== 'mode' && e.target.closest('[data-mode=characters]')) choose('preset', '');
   generate();
 });
 

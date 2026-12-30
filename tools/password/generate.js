@@ -11,12 +11,13 @@ export const GROUPS = {
 };
 export const LOOK_ALIKES = '0Oo1lI';
 
+// Presets for random characters, and what a passphrase starts with.
 export const PRESETS = {
   sip: { mode: 'characters', length: 20, groups: ['lower', 'upper', 'digits'], clear: false },
   wifi: { mode: 'characters', length: 16, groups: ['lower', 'upper', 'digits'], clear: true },
   server: { mode: 'characters', length: 24, groups: ['lower', 'upper', 'digits', 'symbols'], clear: false },
-  phrase: { mode: 'phrase', words: 6, separator: '-', capitals: false, digit: false },
 };
+export const PHRASE = { mode: 'phrase', words: 6, separator: '-', capitals: false, digit: false };
 
 const secureRandom = (array) => crypto.getRandomValues(array);
 

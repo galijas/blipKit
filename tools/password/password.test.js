@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { alphabets, characters, countCharacters, GROUPS, LOOK_ALIKES, phrase, PRESETS, randomBelow, rate, readNumber, strength } from './generate.js';
+import { alphabets, characters, countCharacters, GROUPS, LOOK_ALIKES, phrase, PHRASE, PRESETS, randomBelow, rate, readNumber, strength } from './generate.js';
 import { clean, load, save } from './settings.js';
 import { WORDS } from './words.js';
 
@@ -37,7 +37,7 @@ test('presets', () => {
     assert.equal(p.length, 24);
     for (const g of Object.values(GROUPS)) assert.ok([...g].some((c) => p.includes(c)), p);
   }
-  for (const name of Object.keys(PRESETS)) assert.ok(strength(PRESETS[name], WORDS.length) >= 75, name);
+  for (const p of [...Object.values(PRESETS), PHRASE]) assert.ok(strength(p, WORDS.length) >= 75);
 });
 
 test('a password without every chosen kind is thrown away whole', () => {
@@ -72,6 +72,8 @@ test('word list and passphrases', () => {
   assert.equal(phrase({ ...options, separator: ' ', capitals: true, digit: true }, WORDS, fixed(0, 7775, 1, 1, 7)), 'Abacus Zoom7 Abdomen');
   assert.ok(Math.abs(strength(options, 7776) - 38.77) < 0.01);
   assert.ok(Math.abs(strength({ ...options, digit: true }, 7776) - (38.774 + Math.log2(30))) < 0.01);
+  // The page says that six words fit into a Wi-Fi password (63 characters).
+  assert.ok(6 * Math.max(...WORDS.map((w) => w.length)) + 5 + 1 <= 63);
   assert.ok(rate(38).weak && !rate(60).weak && rate(80).text === 'strong');
 });
 
