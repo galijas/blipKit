@@ -16,6 +16,10 @@ func main() {
 	trusted := flag.String("trusted-proxies", "127.0.0.0/8,::1/128", "networks of reverse proxies whose X-Forwarded-For header is believed")
 	data := flag.String("data", "", "folder with the IP location databases (default: data/ in the root folder)")
 	resolv := flag.String("resolv-conf", "/etc/resolv.conf", "file that names the DNS servers to ask")
+	var names hostNames
+	flag.StringVar(&names.domain, "domain", "", "name of the site; replaces domain, ipv4Host and ipv6Host in site.config.json")
+	flag.StringVar(&names.ipv4Host, "ipv4-host", "", "name with only an IPv4 address, used with -domain")
+	flag.StringVar(&names.ipv6Host, "ipv6-host", "", "name with only an IPv6 address, used with -domain")
 	flag.Parse()
 	if *data == "" {
 		*data = filepath.Join(*root, "data")
@@ -25,6 +29,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	api.names = names
 	if api.lookups, err = newLookups(*data, *resolv); err != nil {
 		log.Fatal(err)
 	}

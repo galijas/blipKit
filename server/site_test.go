@@ -172,6 +172,20 @@ func TestBackgroundOnHomepageOnly(t *testing.T) {
 	}
 }
 
+func TestDomainFromCommandLine(t *testing.T) {
+	root := makeRoot(t, `{"name":"x","domain":"old.example.com","ipv4Host":"ipv4.example.com","colours":{"accentLight":"#000000","accentDark":"#ffffff"}}`)
+	c, _, err := loadConfig(root, hostNames{domain: "new.example.com", ipv6Host: "ipv6.new.example.com"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Domain != "new.example.com" || c.IPv4Host != "" || c.IPv6Host != "ipv6.new.example.com" {
+		t.Errorf("got %q, %q, %q", c.Domain, c.IPv4Host, c.IPv6Host)
+	}
+	if _, _, err := loadConfig(root, hostNames{domain: "not a name"}); err == nil {
+		t.Error("a bad domain was accepted")
+	}
+}
+
 func TestBadConfigIsRejected(t *testing.T) {
 	ok := `"colours":{"accentLight":"#000000","accentDark":"#ffffff"}`
 	for name, config := range map[string]string{
@@ -195,7 +209,7 @@ func TestAboutPageSaysWhatUsesTheServer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, tools, err := loadConfig("..")
+	_, tools, err := loadConfig("..", hostNames{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -219,7 +233,7 @@ func TestMenuListsEveryTool(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cfg, tools, err := loadConfig("..")
+	cfg, tools, err := loadConfig("..", hostNames{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -246,7 +260,7 @@ func TestIcons(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cfg, tools, err := loadConfig("..")
+	cfg, tools, err := loadConfig("..", hostNames{})
 	if err != nil {
 		t.Fatal(err)
 	}

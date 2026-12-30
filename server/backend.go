@@ -17,6 +17,7 @@ type backend struct {
 	// up to three requests.
 	lookupLimit *limiter
 	lookups     *lookups
+	names       hostNames // from the command line
 }
 
 func newBackend(trusted string) (*backend, error) {

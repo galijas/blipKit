@@ -1,6 +1,6 @@
 # blipKit
 
-A small self-hosted website with tools for networks and servers. Work in progress: the tools are done, the install script is coming.
+A small self-hosted website with tools for networks and servers. Work in progress: the tools and the install script are done, the first release is coming.
 
 - **Subnet Tools:** calculate a network, split it, or turn ranges into CIDRs. IPv4 and IPv6, in your browser: the input stays after the `#` in the URL, which is never sent to the server.
 - **Time Zone Planner:** compare cities and time zones hour by hour, pick a time and share it as a link. Runs in your browser.
@@ -13,6 +13,28 @@ A small self-hosted website with tools for networks and servers. Work in progres
 - **Text Diff:** two texts side by side or unified, with changed words marked, and copy as patch. Invisible and text-direction characters are pointed out. Up to 1 million characters or 20,000 lines each. The texts never leave the browser.
 - **Power Planner:** the PoE budget of a switch, and the load, heat, cost and a rough UPS runtime of a rack, with two-feed check.
 - No trackers and no accounts.
+
+## Install on a server
+
+You need a server with Ubuntu 24.04 or 26.04 and a domain name that leads to it.
+
+    git clone https://github.com/galijas/blipKit.git
+    cd blipKit
+    sudo ./install.sh
+
+It asks for the domain, an optional email address for Let's Encrypt, and whether to use the two extra names for What's My IP. Then it compiles blipKit, installs [Caddy](https://caddyserver.com) for HTTPS and downloads the IP databases. `./install.sh --help` lists the options for installing without questions.
+
+To update, or after changing `site.config.json` or `content/`:
+
+    git pull
+    sudo ./install.sh
+
+It keeps your answers. If the new version does not start, the previous one is put back.
+
+- **Files:** program and pages in `/opt/blipkit`, answers in `/etc/blipkit/settings`, IP databases in `/var/lib/blipkit`, Go in `/var/cache/blipkit`.
+- **After a restart** of the server everything starts by itself, and both blipKit and Caddy start again after a crash. The IP databases are updated every month.
+- **Logs:** `journalctl -u blipkit` and `journalctl -u caddy`. There is no log of visits.
+- **Your own Caddy sites** stay: blipKit gets its own file, `/etc/caddy/blipkit.caddy`.
 
 ## Run it locally
 

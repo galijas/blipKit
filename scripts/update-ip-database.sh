@@ -6,6 +6,8 @@ set -euo pipefail
 
 dir=${1:-$(cd "$(dirname "$0")/.." && pwd)/data}
 mkdir -p "$dir"
+# Left behind if the server was switched off during an earlier download.
+find "$dir" -maxdepth 1 -name '.update.*' -mmin +120 -exec rm -rf {} +
 tmp=$(mktemp -d "$dir/.update.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 

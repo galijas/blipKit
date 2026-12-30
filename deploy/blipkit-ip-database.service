@@ -1,0 +1,21 @@
+[Unit]
+Description=Update the IP location databases of blipKit
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=1d
+StartLimitBurst=5
+
+[Service]
+Type=oneshot
+User=blipkit
+ExecStart=/opt/blipkit/current/scripts/update-ip-database.sh /var/lib/blipkit
+# The databases are only opened at the start. "+" runs this line as root.
+ExecStartPost=+/usr/bin/systemctl try-restart blipkit.service
+Restart=on-failure
+RestartSec=1h
+ProtectSystem=strict
+ReadWritePaths=/var/lib/blipkit
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes

@@ -102,10 +102,18 @@ func checkURL(s string) error {
 	return nil
 }
 
-func loadConfig(root string) (Config, []Tool, error) {
+// hostNames can be given on the command line. If domain is set, all three
+// replace the ones in site.config.json. install.sh uses this, so that the
+// answers given there do not change a file that is in git.
+type hostNames struct{ domain, ipv4Host, ipv6Host string }
+
+func loadConfig(root string, names hostNames) (Config, []Tool, error) {
 	var c Config
 	if err := readJSON(filepath.Join(root, "site.config.json"), &c); err != nil {
 		return c, nil, err
+	}
+	if names.domain != "" {
+		c.Domain, c.IPv4Host, c.IPv6Host = names.domain, names.ipv4Host, names.ipv6Host
 	}
 	if c.Name == "" {
 		return c, nil, errors.New("site.config.json: name is empty")

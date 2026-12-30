@@ -1,0 +1,11 @@
+[Unit]
+Description=Update the IP location databases of blipKit every month
+
+[Timer]
+OnCalendar=*-*-03 05:00
+RandomizedDelaySec=12h
+# Catches up after the start if the server was off at that moment.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

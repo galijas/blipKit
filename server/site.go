@@ -57,7 +57,7 @@ func loadIcons(root string) (func(string) template.HTML, error) {
 
 // newSite builds the handler for one loaded configuration.
 func newSite(root string, b *backend) (http.Handler, error) {
-	cfg, tools, err := loadConfig(root)
+	cfg, tools, err := loadConfig(root, b.names)
 	if err != nil {
 		return nil, err
 	}

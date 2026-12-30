@@ -1,0 +1,41 @@
+[Unit]
+Description=blipKit website
+# The server reads /etc/resolv.conf when it starts, so the name service goes first.
+After=network.target systemd-resolved.service nss-lookup.target
+# Never give up: after a restart of the machine nobody is there to start it by hand.
+StartLimitIntervalSec=0
+
+[Service]
+User=blipkit
+EnvironmentFile=/etc/blipkit/settings
+ExecStart=/opt/blipkit/current/blipkit -root /opt/blipkit/current -data /var/lib/blipkit -listen 127.0.0.1:8080 -domain=${DOMAIN} -ipv4-host=${IPV4_HOST} -ipv6-host=${IPV6_HOST}
+Restart=always
+RestartSec=2
+
+# It only reads its own files and talks to the network.
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectProc=invisible
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
