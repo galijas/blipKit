@@ -18,9 +18,15 @@ SETTINGS=/etc/blipkit/settings
 CADDYFILE=/etc/caddy/Caddyfile
 SITE_FILE=/etc/caddy/blipkit.caddy
 UNITS=/etc/systemd/system
+CADDY_RING=/usr/share/keyrings/caddy-stable-archive-keyring.gpg
+CADDY_LIST=/etc/apt/sources.list.d/caddy-stable.list
+CADDY_NOTE="# Added by install.sh of blipKit" # --uninstall only removes Caddy if this is there
 # Every file outside $APP that an update can change.
 FILES=("$SETTINGS" "$SITE_FILE" "$CADDYFILE" "$UNITS/blipkit.service" "$UNITS/blipkit-ip-database.service"
   "$UNITS/blipkit-ip-database.timer" "$UNITS/caddy.service.d/blipkit.conf")
+
+# shellcheck source=deploy/secure.sh
+. "$SOURCE/deploy/secure.sh"
 
 usage() {
   cat <<'TEXT'
@@ -33,12 +39,19 @@ Run it without options to install; it asks what it needs. Run it again after
   --email ADDRESS      for Let's Encrypt, optional ("" removes it)
   --both-ips yes|no    also use ipv4.NAME and ipv6.NAME, so that What's My IP
                        can show both addresses
-  --yes                do not ask anything
+  --harden             secure the server: SSH with keys only, a firewall, and
+                       automatic security updates. Asked at the first install.
+  --no-harden          do not, and do not ask
+  --ssh-key KEY        your public key, or the file it is in, for --harden
+  --ssh-port NUMBER    move SSH to this port, for --harden
+  --yes                do not ask anything. With --harden this also skips the
+                       check that you can still log in, so be sure of the key.
   --build              compile the program on this server (always done until
                        there is a release to download)
   --test-certificate   use Let's Encrypt's test service. Browsers will warn.
   --local-certificate  use a certificate made on this server, for tests
   --real-certificate   back to a normal certificate after one of these two
+  --uninstall          remove blipKit from this server
   --help               show this text
 TEXT
 }
@@ -66,16 +79,21 @@ ask_yes() { # QUESTION, DEFAULT
 }
 
 read_options() {
-  OPT_DOMAIN='' OPT_EMAIL='' OPT_EMAIL_SET='' OPT_BOTH='' OPT_CERT='' YES=''
+  OPT_DOMAIN='' OPT_EMAIL='' OPT_EMAIL_SET='' OPT_BOTH='' OPT_CERT='' YES='' OPT_HARDEN='' OPT_KEY='' OPT_PORT='' UNINSTALL=''
   while [ $# -gt 0 ]; do
     case $1 in
-      --domain | --email | --both-ips) [ $# -ge 2 ] || die "$1 needs a value." ;;
+      --domain | --email | --both-ips | --ssh-key | --ssh-port) [ $# -ge 2 ] || die "$1 needs a value." ;;
     esac
     case $1 in
       --domain) OPT_DOMAIN=${2,,}; shift ;;
       --email) OPT_EMAIL=$2 OPT_EMAIL_SET=1; shift ;;
       --both-ips) OPT_BOTH=$2; shift ;;
       --yes) YES=1 ;;
+      --harden) OPT_HARDEN=yes ;;
+      --no-harden) OPT_HARDEN=no ;;
+      --ssh-key) OPT_KEY=$2; shift ;;
+      --ssh-port) OPT_PORT=$2; shift ;;
+      --uninstall) UNINSTALL=1 ;;
       --build) ;;
       --test-certificate) OPT_CERT="test" ;;
       --local-certificate) OPT_CERT=local ;;
@@ -88,6 +106,7 @@ read_options() {
   [ -z "$OPT_DOMAIN" ] || is_host "$OPT_DOMAIN" || die "\"$OPT_DOMAIN\" is not a domain name such as tools.example.com."
   [ -z "$OPT_EMAIL" ] || is_email "$OPT_EMAIL" || die "\"$OPT_EMAIL\" is not an email address."
   [[ $OPT_BOTH =~ ^(yes|no|)$ ]] || die "--both-ips must be yes or no."
+  [[ -z $OPT_KEY$OPT_PORT || $OPT_HARDEN = yes ]] || die "--ssh-key and --ssh-port belong to --harden."
 }
 
 check_system() {
@@ -177,8 +196,15 @@ check_names() {
 }
 
 confirm() {
-  [ -n "$FIRST" ] || return 0
+  [[ -n $FIRST || $OPT_HARDEN = yes ]] || return 0
   say "This will"
+  [ -n "$FIRST" ] || note "- update blipKit"
+  [ -z "$FIRST" ] || describe_install
+  describe_security
+  [ -n "$YES" ] || ask_yes "Continue? [Y/n]" yes || { note "Nothing was changed."; exit 0; }
+}
+
+describe_install() {
   note "- install blipKit in $APP and start it with the server, as its own user \"blipkit\""
   if command -v caddy >/dev/null; then
     note "- add https://$DOMAIN to the Caddy that is already here"
@@ -188,13 +214,12 @@ confirm() {
   note "- compile the program with Go $GO_VERSION, kept in $CACHE"
   note "- download the IP location databases (about 140 MB) and update them every month"
   check_names
-  [ -n "$YES" ] || ask_yes "Continue? [Y/n]" yes || { note "Nothing was changed."; exit 0; }
 }
 
 install_packages() {
   export DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1
   # A new server is often still busy with its first updates, so wait for those.
-  local apt=(apt-get -y -qq -o DPkg::Lock::Timeout=600 -o Dpkg::Use-Pty=0) ring=/usr/share/keyrings/caddy-stable-archive-keyring.gpg
+  local apt=(apt-get -y -qq -o DPkg::Lock::Timeout=600 -o Dpkg::Use-Pty=0) ring=$CADDY_RING
   if ! command -v curl >/dev/null || ! command -v gpg >/dev/null; then
     say "Installing curl and gpg"
     "${apt[@]}" update
@@ -207,7 +232,7 @@ install_packages() {
   grep -q "^fpr:.*:$CADDY_KEY:" "$TMP/caddy.fpr" || die "Caddy's package key is not the expected one."
   gpg --homedir "$TMP" --batch --yes --dearmor -o "$ring" "$TMP/caddy.key" 2>/dev/null
   chmod 644 "$ring"
-  echo "deb [signed-by=$ring] https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main" >/etc/apt/sources.list.d/caddy-stable.list
+  printf '%s\n' "$CADDY_NOTE" "deb [signed-by=$ring] https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main" >"$CADDY_LIST"
   "${apt[@]}" update
   "${apt[@]}" install caddy >/dev/null
   note "Caddy $(caddy version | cut -d' ' -f1)"
@@ -359,6 +384,10 @@ finish() {
     systemctl reload-or-restart caddy
     [ -z "${RELEASE:-}" ] || rm -rf "$RELEASE"
   fi
+  if [ -n "${UNCONFIRMED:-}" ]; then
+    say "Putting SSH and the firewall back"
+    undo_now
+  fi
   rm -rf "$TMP"
   exit "$code"
 }
@@ -396,10 +425,41 @@ check_https() {
   warn "There is no certificate yet. Check that the DNS record of $DOMAIN leads to this server and that ports 80 and 443 are open at your provider. Caddy keeps trying. See: journalctl -u caddy"
 }
 
+uninstall() {
+  [[ -e $SETTINGS || -e $APP ]] || die "blipKit is not installed here."
+  local caddy=''
+  # Caddy goes too, if blipKit brought it and it serves nothing else.
+  if grep -qxF "$CADDY_NOTE" "$CADDY_LIST" 2>/dev/null && ! grep -vxF "import $SITE_FILE" "$CADDYFILE" | grep -q '[^[:space:]]'; then caddy=1; fi
+  say "This removes blipKit, its settings and its IP databases${caddy:+, and Caddy}."
+  note "SSH, firewall and update settings stay as they are."
+  [ -n "$YES" ] || ask_yes "Continue? [y/N]" no || { note "Nothing was changed."; exit 0; }
+  systemctl disable --now blipkit.service blipkit-ip-database.timer 2>/dev/null || true
+  systemctl stop blipkit-ip-database.service 2>/dev/null || true
+  rm -f "$UNITS"/blipkit.service "$UNITS"/blipkit-ip-database.* "$UNITS/caddy.service.d/blipkit.conf" "$SITE_FILE"
+  rmdir "$UNITS/caddy.service.d" 2>/dev/null || true
+  systemctl daemon-reload
+  if [ -n "$caddy" ]; then
+    DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1 apt-get -y -qq -o DPkg::Lock::Timeout=600 purge caddy >/dev/null
+    rm -rf /var/lib/caddy /etc/caddy "$CADDY_LIST" "$CADDY_RING"
+  elif [ -f "$CADDYFILE" ]; then
+    sed -i "\\|^import $SITE_FILE\$|d" "$CADDYFILE"
+    systemctl reload-or-restart caddy || warn "Caddy did not accept its settings. See: journalctl -u caddy"
+  fi
+  rm -rf "$APP" /etc/blipkit "$DATA" "$CACHE"
+  if id blipkit >/dev/null 2>&1; then userdel blipkit; fi
+  say "blipKit is removed."
+}
+
 main() {
   read_options "$@"
+  if [ -n "$UNINSTALL" ]; then
+    [ "$(id -u)" = 0 ] || die "Run this with sudo: sudo ./install.sh --uninstall"
+    uninstall
+    return
+  fi
   check_system
   read_settings
+  ask_security
   confirm
   umask 022
   TMP=$(mktemp -d /var/tmp/blipkit.XXXXXX)
@@ -407,6 +467,7 @@ main() {
   trap 'exit 130' INT TERM
   trap 'echo "Error in line $LINENO: $BASH_COMMAND" >&2' ERR
   install_packages
+  add_swap
   build
   save_old
   copy_files
@@ -416,6 +477,7 @@ main() {
   clean_up
   get_databases
   check_https
+  secure
   say "Done: https://$DOMAIN"
   [ "$WARNINGS" = 0 ] || note "See the warnings above."
   note "It starts by itself with the server. To update: git pull && sudo ./install.sh"
