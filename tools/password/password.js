@@ -93,11 +93,11 @@ function show(list, bits) {
     el('span', { class: weak ? 'weak' : null }, text), list.length > 1 && ' (each)',
     info('strength', 'Each extra bit doubles the number of guesses needed. From about 75 bits, guessing is hopeless even with stolen password data and fast computers. This only holds for generated passwords you have not changed.'));
   if (list.length === 1) {
-    result.replaceChildren(el('div', { class: 'one' }, el('span', { class: 'secret' }, list[0]), copyButton(list[0])), power);
+    result.replaceChildren(el('div', { class: 'one' }, el('span', { class: 'answer mono secret' }, list[0]), copyButton(list[0])), power);
     return;
   }
   result.replaceChildren(
-    el('div', { class: 'one' }, el('strong', {}, `${count(list.length)} passwords`), copyButton(list.join('\n'), 'Copy list')),
+    el('div', { class: 'one' }, el('span', { class: 'answer' }, `${count(list.length)} passwords`), copyButton(list.join('\n'), 'Copy list')),
     power,
     el('ul', { class: 'many' }, list.map((p) => el('li', {}, el('span', { class: 'secret' }, p), copyButton(p)))));
 }

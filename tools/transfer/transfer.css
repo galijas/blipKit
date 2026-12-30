@@ -13,8 +13,7 @@
 .answers { display: flex; flex-wrap: wrap; gap: 16px 56px; margin-bottom: 20px; }
 .answers h2 { margin: 0; font-size: 17px; }
 .answers p { margin: 0; }
-.big { font-size: 30px; font-weight: 500; line-height: 1.3; font-variant-numeric: tabular-nums; }
-.answers .theory .big { font-weight: 400; color: var(--soft); }
+.answers .other { font-weight: 400; color: var(--soft); } /* the theoretical one is not the main result */
 #result .values dd, #result td { font-family: inherit; font-size: 16px; font-variant-numeric: tabular-nums; }
 #result tr.same td { font-weight: 500; }
-@media (max-width: 560px) { .big { font-size: 25px; } #result th, #result td { padding-right: 12px; } #result td { font-size: 15px; } }
+@media (max-width: 560px) { #result th, #result td { padding-right: 12px; } #result td { font-size: 15px; } }

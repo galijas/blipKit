@@ -18,7 +18,7 @@ async function askHost(host, version) {
 
 const addressBlock = ({ version, ip }, lookup) => el('div', { class: 'address' },
   el('h2', {}, `IPv${version}`),
-  ip ? el('div', {}, el('span', { class: 'ip' }, ip), copyButton(ip),
+  ip ? el('div', {}, el('span', { class: 'answer mono' }, ip), copyButton(ip),
     lookup && el('a', { href: `/lookup#q=${ip}` }, 'Look up'))
     : el('p', { class: 'none' }, `Not found. Your connection does not seem to use IPv${version}.`));
 

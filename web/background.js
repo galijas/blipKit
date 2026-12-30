@@ -40,8 +40,8 @@ export function startBackground(canvas, options = {}) {
   }
 
   function resize() {
-    const ow = w || innerWidth, oh = h || innerHeight, scale = Math.min(devicePixelRatio || 1, 2);
-    w = innerWidth; h = innerHeight;
+    const ow = w || canvas.clientWidth, oh = h || canvas.clientHeight, scale = Math.min(devicePixelRatio || 1, 2);
+    w = canvas.clientWidth; h = canvas.clientHeight; // without the scrollbar
     canvas.width = w * scale; canvas.height = h * scale;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     for (const d of dots) { d.x *= w / ow; d.y *= h / oh; }
@@ -86,7 +86,7 @@ export function startBackground(canvas, options = {}) {
   }
 
   function grid() {
-    const s = o.spacing, ox = (w % s) / 2, oy = (h % s) / 2;
+    const s = o.spacing, ox = (w / 2) % s, oy = (h / 2) % s; // a dot in the middle, like the CSS dots
     for (let y = oy; y <= h; y += s) for (let x = ox; x <= w; x += s) {
       const near = Math.max(0, 1 - Math.hypot(x - mouse.x, y - mouse.y) / o.reach) * mouse.glow;
       circle(x, y, 1 + 1.8 * near * near, 0.16 + 0.75 * near * near);

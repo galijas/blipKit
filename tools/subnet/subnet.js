@@ -66,9 +66,9 @@ function showCalculate() {
   const binary = (n) => ip.formatAddress(4, n).split('.').map((o) => Number(o).toString(2).padStart(8, '0')).join('.');
   return [
     note,
-    el('div', { class: 'head' }, el('p', { class: 'main' }, name), copyButton(name)),
+    el('div', { class: 'head' }, el('p', { class: 'answer mono' }, name), copyButton(name)),
     values([
-      ['Address type', /private/i.test(type) ? el('span', { class: 'private' }, type) : type],
+      ['Address type', type],
       ['Network', text(net, net.first)],
       ['Prefix length', `/${net.prefix}`],
       ['Subnet mask', v4 ? mask : null],
@@ -148,7 +148,7 @@ function splitEqual(net) {
   const { total, subnets } = ip.splitEqual(net, prefix, shown);
   const part = total > BigInt(subnets.length);
   return [
-    el('div', { class: 'head' }, el('h2', {}, `${count(total)} × /${prefix} in ${ip.formatNetwork(net)}`),
+    el('div', { class: 'head' }, el('h2', { class: 'answer' }, `${count(total)} × /${prefix} in ${ip.formatNetwork(net)}`),
       copyButtons(equalRows(subnets), part ? `Copy first ${count(subnets.length)}` : null)),
     table([{ name: 'Subnet' }, { name: net.v === 4 ? 'Host range' : 'Address range' }, { name: net.v === 4 ? 'Hosts' : 'Addresses', num: true }],
       subnets.map((s) => [ip.formatNetwork(s), range(s), net.v === 4 ? count(ip.hostRange(s).count) : sizeText(6, prefix)])),
@@ -174,7 +174,7 @@ function splitByHosts(net) {
   const label = (w) => (w.name ? `${w.name} (${count(w.hosts)} hosts)` : `${count(w.hosts)} hosts`);
   return [
     r.missing.length > 0 && el('p', { class: 'error' }, `Not enough space in ${ip.formatNetwork(net)} for: ${r.missing.map(label).join(', ')}.`),
-    r.placed.length > 0 && el('div', { class: 'head' }, el('h2', {}, `Subnets in ${ip.formatNetwork(net)}`),
+    r.placed.length > 0 && el('div', { class: 'head' }, el('h2', { class: 'answer' }, `Subnets in ${ip.formatNetwork(net)}`),
       copyButtons(hostRows(r.placed))),
     r.placed.length > 0 && table(
       [...(named ? [{ name: 'Name', text: true }] : []), { name: 'Subnet' }, { name: net.v === 4 ? 'Host range' : 'Address range' }, { name: 'Needed', num: true }, { name: 'Available', num: true }],
@@ -209,7 +209,7 @@ function showRanges() {
   const part = nets.length > shown;
   return [
     problems,
-    el('div', { class: 'head' }, el('h2', {}, `${count(nets.length)} ${nets.length === 1 ? 'network covers' : 'networks cover'} ${all.length === 1 ? 'this' : 'all of these'}`),
+    el('div', { class: 'head' }, el('h2', { class: 'answer' }, `${count(nets.length)} ${nets.length === 1 ? 'network covers' : 'networks cover'} ${all.length === 1 ? 'this' : 'all of these'}`),
       copyButton(nets.map(ip.formatNetwork).join('\n'), 'Copy all')),
     table([{ name: 'Network' }, { name: 'First – last address' }, { name: 'Addresses', num: true }],
       nets.slice(0, shown).map((n) => [ip.formatNetwork(n), `${text(n, n.first)} – ${text(n, n.last)}`, sizeText(n.v, n.prefix)])),

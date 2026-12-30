@@ -11,7 +11,7 @@ h2 { font-size: 19px; margin: 26px 0 10px; }
 .line { display: grid; grid-template-columns: minmax(150px, 300px) 90px 170px 110px var(--control); gap: 6px 12px; align-items: end; margin-top: 8px; }
 .line label { font-size: 14px; }
 .line input, .line select { margin-top: 4px; }
-.line .remove { width: var(--control); min-height: var(--control); padding: 0; color: var(--bad); font-size: 20px; }
+.line .remove { width: var(--control); min-height: var(--control); padding: 0; color: var(--soft); font-size: 20px; }
 #loads .line { grid-template-columns: minmax(150px, 300px) 90px 110px 110px var(--control); }
 /* Captions once above the rows; screen readers still get them for each row. */
 @media (min-width: 701px) {
@@ -20,8 +20,6 @@ h2 { font-size: 19px; margin: 26px 0 10px; }
 }
 #result { margin-top: 28px; }
 #result h2 { margin: 0; }
-.main { font-size: 32px; font-weight: 500; line-height: 1.2; margin: 2px 0 14px; font-variant-numeric: tabular-nums; }
-.main small { font-size: 19px; font-weight: 400; color: var(--soft); }
 .warnings { margin: 0 0 14px; padding: 10px 14px 10px 30px; border: 1px solid var(--bad); border-radius: 8px; background: var(--panel); color: var(--bad); }
 #result .values dd { font-family: inherit; font-size: 16px; font-variant-numeric: tabular-nums; }
 #result .copy { margin-top: 16px; }

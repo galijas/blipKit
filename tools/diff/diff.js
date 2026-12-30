@@ -123,13 +123,13 @@ function show() {
   const warning = hidden > 0 && el('p', { class: 'warning' }, el('strong', {}, `${count(hidden)} invisible or text-direction ${hidden === 1 ? 'character' : 'characters'}`),
     ' in these texts. In the comparison they are shown as their number, such as U+200B. Point at one to see its name.');
   if (!removed && !added) {
-    say(el('p', {}, el('strong', {}, end ? 'All lines are the same.' : ignoring ? 'No differences, apart from what is ignored.' : 'The texts are the same.'), end && ` ${end}`), ...(warning ? [warning] : []));
+    say(el('p', { class: 'answer' }, end ? 'All lines are the same.' : ignoring ? 'No differences, apart from what is ignored.' : 'The texts are the same.', ' ', end && el('small', {}, end)), ...(warning ? [warning] : []));
     if (hidden) draw(); else $('result').replaceChildren();
     return;
   }
   const lines = (n) => `${count(n)} ${n === 1 ? 'line' : 'lines'}`;
   say(...[
-    el('p', {}, el('span', { class: 'minus' }, `−${lines(removed)}`), ' ', el('span', { class: 'plus' }, `+${lines(added)}`)),
+    el('p', { class: 'answer' }, `−${lines(removed)}, +${lines(added)}`),
     patch && copyButton(patch, 'Copy as patch'),
     warning,
     cut && el('p', { class: 'hint' }, 'These texts are very different, so there may be a shorter way to describe the changes.'),

@@ -73,7 +73,7 @@ async function part(id, path, q, rows, keys, show) {
   if (id === current) show(answer);
 }
 
-const heading = (query) => el('h2', { class: 'subject' }, query.shown,
+const heading = (query) => el('h2', { class: 'answer mono' }, query.shown,
   query.q !== query.shown && el('small', {}, `In DNS: ${query.q}`));
 const more = (...content) => el('details', {}, el('summary', {}, 'More details'), content);
 

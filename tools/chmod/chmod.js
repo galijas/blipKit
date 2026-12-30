@@ -25,7 +25,7 @@ function show(typing) {
   const command = `chmod ${m.toOctal(mode)} ${name}`;
   const letters = `chmod ${m.toLetters(mode, folder)} ${name}`;
   $('result').replaceChildren(
-    el('div', { class: 'command' }, el('code', {}, command), copyButton(command)),
+    el('div', { class: 'command' }, el('code', { class: 'answer mono' }, command), copyButton(command)),
     ...m.warnings(mode, folder).map((w) => el('p', { class: `warning ${w.level}` }, w.text)),
     values([
       ...m.explain(mode, folder).map(({ who, text }) => [capital(who), capital(text)]),

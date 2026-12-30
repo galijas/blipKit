@@ -72,7 +72,7 @@ $('add-load').addEventListener('click', () => { state.loads = [...state.loads, n
 function show(result) {
   return [
     el('h2', {}, tab === 'poe' ? 'PoE power' : 'Total load'),
-    el('p', { class: 'main' }, result.main, ' ', result.small && el('small', {}, result.small)),
+    el('p', { class: 'answer' }, result.main, ' ', result.small && el('small', {}, result.small)),
     result.warnings.length > 0 && el('ul', { class: 'warnings' }, result.warnings.map((w) => el('li', {}, w))),
     values(result.rows),
     result.notes.map((n) => el('p', { class: 'hint' }, n)),

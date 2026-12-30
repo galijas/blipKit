@@ -33,7 +33,7 @@ const both = { time: (t) => [m.formatTime(t)], size: (b) => [m.decimalSize(b), m
 function answer(kind, title, r) {
   const [main, second] = both[r.wanted](kind === 'real' ? r.real : r.theory);
   return el('div', { class: kind === 'real' ? 'real' : 'theory' }, el('h2', {}, title),
-    el('p', { class: 'big' }, main), second && el('p', { class: 'hint' }, `= ${second}`));
+    el('p', { class: kind === 'real' ? 'answer' : 'answer other' }, main), second && el('p', { class: 'hint' }, `= ${second}`));
 }
 
 // Results are redrawn while typing, so what the visitor opened stays open.

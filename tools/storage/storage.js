@@ -23,7 +23,7 @@ function readInput() {
 
 const headline = (title, usable) => [
   el('h2', {}, title),
-  el('p', { class: 'main' }, c.decimalSize(usable), ' ', el('small', {}, c.binarySize(usable))),
+  el('p', { class: 'answer' }, c.decimalSize(usable), ' ', el('small', {}, c.binarySize(usable))),
 ];
 const some = (bytes) => (bytes > 0 ? c.bothSizes(bytes) : null);
 
