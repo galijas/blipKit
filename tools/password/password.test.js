@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { alphabets, characters, countCharacters, GROUPS, LOOK_ALIKES, phrase, PRESETS, randomBelow, rate, readNumber, strength } from './generate.js';
+import { clean, load, save } from './settings.js';
 import { WORDS } from './words.js';
 
 // Hands out these numbers instead of random ones.
@@ -79,6 +80,23 @@ test('numbers in the form', () => {
   for (const s of ['', '5', '129', '-8', '1e2', '12.5', 'x']) assert.equal(readNumber(s, 'length'), null, s);
   assert.equal(readNumber('1000', 'count'), 1000);
   assert.equal(readNumber('0', 'count'), null);
+});
+
+test('settings are remembered, and nothing else', () => {
+  const store = {};
+  globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+  const settings = { preset: '', mode: 'phrase', separator: ' ', length: 30, words: 7, count: 5, lower: true, upper: false, digits: true, symbols: false, clear: true, capitals: true, digit: false };
+  assert.deepEqual(load(), {});
+  save({ ...settings, password: 'secret', list: ['secret'] });
+  assert.deepEqual(load(), settings);
+  assert.ok(!JSON.stringify(store).includes('secret'));
+  // A password cannot get in through an allowed name either, and damaged data is ignored.
+  assert.deepEqual(clean({ preset: 'secret', mode: 'secret', separator: 'secret', length: 'secret', words: 99, count: null, lower: 'secret' }), {});
+  store['password-settings'] = '{broken';
+  assert.deepEqual(load(), {});
+  globalThis.localStorage = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };
+  save(settings);
+  assert.deepEqual(load(), {});
 });
 
 test('the code has no way to leak or weaken passwords', () => {

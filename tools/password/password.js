@@ -1,7 +1,9 @@
 // Page code for the password generator. Passwords only ever exist on the page
 // and, after pressing Copy, on the clipboard: not in the link, not in storage.
+// Only the settings of the form are remembered (settings.js).
 import { copyButton, count, el, info } from '/web/ui.js';
 import { characters, GROUPS, LIMITS, phrase, PRESETS, rate, readNumber, strength } from './generate.js';
+import { load, save } from './settings.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('form');
@@ -43,6 +45,26 @@ function fillGaps() {
   }
 }
 
+const SWITCHES = [...Object.keys(GROUPS), 'clear', 'capitals', 'digit'];
+
+function restore() {
+  apply('server'); // for anything that was not saved
+  const saved = load();
+  for (const id of ['mode', 'separator', ...Object.keys(LIMITS)]) if (id in saved) $(id).value = saved[id];
+  for (const id of SWITCHES) if (id in saved) $(id).checked = saved[id];
+  const preset = saved.preset ?? 'server';
+  presets().forEach((r) => { r.checked = r.value === preset; });
+  $('about').textContent = ABOUT[preset] ?? '';
+  fillGaps();
+}
+
+function remember() {
+  const settings = { preset: presets().find((r) => r.checked)?.value ?? '', mode: $('mode').value, separator: $('separator').value };
+  for (const id of Object.keys(LIMITS)) settings[id] = readNumber($(id).value, id);
+  for (const id of SWITCHES) settings[id] = $(id).checked;
+  save(settings);
+}
+
 function readOptions() {
   const mode = $('mode').value;
   const number = (id, label) => {
@@ -67,6 +89,7 @@ async function generate() {
   let options;
   try {
     options = readOptions();
+    remember();
     if (mode === 'phrase' && !words) {
       result.replaceChildren();
       words = await import('./words.js').then((m) => m.WORDS, () => { throw new Error('The word list could not be loaded. Try again.'); });
@@ -111,5 +134,5 @@ form.addEventListener('input', (e) => {
 window.addEventListener('pagehide', () => { run += 1; result.replaceChildren(); });
 window.addEventListener('pageshow', (e) => { if (e.persisted) generate(); });
 
-apply(presets().find((r) => r.checked)?.value ?? 'server');
+restore();
 generate();
