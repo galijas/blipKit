@@ -50,8 +50,9 @@ function show(r) {
       ['Speed', `${m.bitSpeed(r.speed)} = ${m.byteSpeed(r.speed)}`],
       ['Time', m.formatTime(r.time)],
     ]),
-    el('h3', {}, `${m.decimalSize(r.size)} at common speeds`),
-    node,
+    // Results are redrawn while typing, so an opened table stays open.
+    el('details', { open: $('result').querySelector('details')?.open ?? false },
+      el('summary', {}, `${m.decimalSize(r.size)} at common speeds`), node),
   ];
 }
 
@@ -63,7 +64,7 @@ function fill(field, value) {
   else $(field).value = String(Number((value / (field === 'size' ? m.SIZES : m.SPEEDS)[$(`${field}Unit`).value]).toPrecision(4)));
 }
 
-function update() {
+function update(redraw = true) {
   let r = null;
   let content = [];
   if (order.length === 2) {
@@ -80,7 +81,7 @@ function update() {
     }
     $(`${f}-note`).textContent = note;
   }
-  $('result').replaceChildren(...content);
+  if (redraw) $('result').replaceChildren(...content);
 }
 
 // Browsers limit how often the URL may change, so wait for a pause in typing.
@@ -93,7 +94,8 @@ function changed() {
 
 for (const f of FIELDS) {
   $(f).addEventListener('input', () => { order = m.touch(order, f, $(f).value.trim() !== ''); changed(); });
-  $(f).addEventListener('blur', update);
+  // Only the fields: redrawing the result here would swallow a click on it.
+  $(f).addEventListener('blur', () => update(false));
 }
 for (const id of ['sizeUnit', 'speedUnit', 'efficiency']) $(id).addEventListener('input', changed);
 
