@@ -30,6 +30,17 @@ outside() { ip netns exec outside "$@"; }
 open() { outside timeout 5 bash -c "</dev/tcp/10.99.0.1/$1"; }
 ssh_as() { outside ssh -i "$W/key" -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$@" "$ME@10.99.0.1" true; }
 offers_password() { ssh_as -p "$1" -o PubkeyAuthentication=no -o PreferredAuthentications=password,keyboard-interactive 2>&1 | grep -q 'denied.*\(password\|keyboard\)'; }
+caddy_updates() { # Ubuntu's own update may be running just now, so wait for it
+  for _ in $(seq 20); do
+    unattended-upgrade --dry-run --debug >"$W/updates" 2>&1 || true
+    if grep 'Allowed origins' "$W/updates" | grep -q cloudsmith; then return 0; fi
+    if ! grep -qi 'lock' "$W/updates"; then break; fi
+    echo "waited for: $(grep -i -m1 lock "$W/updates")" >>"$W/waited"
+    sleep 15
+  done
+  tail -n 5 "$W/updates"
+  return 1
+}
 ssh-keygen -q -t ed25519 -N '' -C 'test key' -f "$W/key"
 systemctl start ssh.socket 2>/dev/null || systemctl start ssh
 
@@ -86,7 +97,8 @@ ok "passwords are off in the settings" bash -c 'sshd -T | grep -qx "passwordauth
 ok "the website still works" outside curl -fsS -o /dev/null --cacert "$W/ca.crt" --resolve "$D:443:10.99.0.1" "https://$D/"
 ok "no undo is waiting" not test -e /var/lib/blipkit-undo
 ok "updates and the restart at 04:00 are set" bash -c 'apt-config dump | grep -q "Automatic-Reboot \"true\"" && apt-config dump | grep -q "Reboot-Time \"04:00\""'
-ok "updates include Caddy" bash -c 'unattended-upgrade --dry-run --debug 2>&1 | grep "Allowed origins" | grep -q cloudsmith'
+ok "updates include Caddy" caddy_updates
+[ ! -f "$W/waited" ] || sort "$W/waited" | uniq -c
 
 step "Changes that nobody confirms"
 now() { cat /etc/ssh/sshd_config.d/*; ufw status; }
