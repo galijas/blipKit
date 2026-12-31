@@ -29,14 +29,16 @@ jobs:
       - run: node --test
       - run: shellcheck -x install.sh deploy/secure.sh dev/test-install.sh scripts/*.sh
 
-  install:
-    name: install on ${{ matrix.os }}
+  install-24:
+    name: install on Ubuntu 24.04 (${{ matrix.arch }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-26.04, ubuntu-24.04-arm, ubuntu-26.04-arm]
+        include:
+          - { os: ubuntu-24.04, arch: amd64 }
+          - { os: ubuntu-24.04-arm, arch: arm64 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -44,3 +46,31 @@ jobs:
       - name: What the services said
         if: failure()
         run: sudo journalctl -b -u blipkit -u caddy -u ssh -u 'blipkit-*' -n 80 --no-pager
+
+  # GitHub's own 26.04 machines already use port 443, so this one runs in a
+  # clean container.
+  install-26:
+    name: install on Ubuntu 26.04 (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, arch: amd64 }
+          - { os: ubuntu-24.04-arm, arch: arm64 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Start a container
+        run: |
+          command -v lxc >/dev/null || sudo snap install lxd
+          sudo lxd init --auto
+          sudo iptables -P FORWARD ACCEPT # Docker blocks the network of containers
+          sudo lxc launch ubuntu:26.04 box -c security.nesting=true
+          sudo lxc exec box -- cloud-init status --wait
+          tar -cz --exclude=./.git . | sudo lxc exec box -- sh -c 'mkdir /root/blipKit && tar -xz --no-same-owner -C /root/blipKit'
+      - run: sudo lxc exec box --cwd /root/blipKit --env THROWAWAY=yes -- dev/test-install.sh
+      - name: What the services said
+        if: failure()
+        run: sudo lxc exec box -- journalctl -b -u blipkit -u caddy -u ssh -u 'blipkit-*' -n 80 --no-pager
