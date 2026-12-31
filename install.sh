@@ -36,7 +36,8 @@ Run it without options to install; it asks what it needs. Run it again after
 "git pull" to update; it then keeps your answers and asks nothing.
 
   --domain NAME        name of the site, such as tools.example.com
-  --email ADDRESS      for Let's Encrypt, optional ("" removes it)
+  --email ADDRESS      for the certificate, optional ("" removes it). It goes to
+                       Let's Encrypt, or to ZeroSSL if that does not answer.
   --both-ips yes|no    also use ipv4.NAME and ipv6.NAME, so that What's My IP
                        can show both addresses
   --harden             secure the server: SSH with keys only, a firewall, and
@@ -46,8 +47,6 @@ Run it without options to install; it asks what it needs. Run it again after
   --ssh-port NUMBER    move SSH to this port, for --harden
   --yes                do not ask anything. With --harden this also skips the
                        check that you can still log in, so be sure of the key.
-  --build              compile the program on this server (always done until
-                       there is a release to download)
   --test-certificate   use Let's Encrypt's test service. Browsers will warn.
   --local-certificate  use a certificate made on this server, for tests
   --real-certificate   back to a normal certificate after one of these two
@@ -94,7 +93,6 @@ read_options() {
       --ssh-key) OPT_KEY=$2; shift ;;
       --ssh-port) OPT_PORT=$2; shift ;;
       --uninstall) UNINSTALL=1 ;;
-      --build) ;;
       --test-certificate) OPT_CERT="test" ;;
       --local-certificate) OPT_CERT=local ;;
       --real-certificate) OPT_CERT=real ;;
@@ -155,7 +153,9 @@ read_settings() {
       if is_host "$REPLY"; then OPT_DOMAIN=$REPLY; else note "That is not a domain name. Leave out https:// and slashes."; fi
     done
     while [ -z "$OPT_EMAIL_SET" ]; do
-      ask "Email for Let's Encrypt, which makes the certificate (optional, Enter to skip):"
+      note "An email address for the certificate is optional. It goes to Let's Encrypt, or to"
+      note "ZeroSSL if Let's Encrypt does not answer."
+      ask "Email (Enter to skip):"
       if [ -z "$REPLY" ] || is_email "$REPLY"; then OPT_EMAIL=$REPLY OPT_EMAIL_SET=1; else note "That is not an email address."; fi
     done
     if [ -z "$OPT_BOTH" ]; then

@@ -1,8 +1,16 @@
 # blipKit
 
-A self-hosted website with small network and sysadmin tools, built as a reusable public template. Use "blipKit" in text and lowercase "blipkit" for the binary, systemd service, system user and server paths. How to run, configure and test it is in `README.md`; keep that file current.
+A self-hosted website with small network and sysadmin tools, built as a reusable public template. Use "blipKit" in text and lowercase "blipkit" for the binary, systemd service, system user and server paths. How to install and configure it is in `README.md`; keep that file current and short.
 
 The owner is comfortable with Linux, networking and SIP, but is not a full-time developer. Keep the code simple and readable, and explain non-obvious choices briefly.
+
+## Run and test
+
+    cd server && go run . -root .. -dev    # http://127.0.0.1:8080, edits show up on reload
+    node --test
+    cd server && go vet ./... && go test ./...
+
+Needs Go 1.27 or newer; Node.js only for the tests.
 
 ## Layout
 

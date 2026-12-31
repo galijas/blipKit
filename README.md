@@ -1,6 +1,6 @@
 # blipKit
 
-A small self-hosted website with tools for networks and servers. Work in progress: the tools and the install script are done, the first release is coming.
+A small self-hosted website with tools for networks and servers.
 
 - **Subnet Tools:** calculate a network, split it, or turn ranges into CIDRs. IPv4 and IPv6, in your browser: the input stays after the `#` in the URL, which is never sent to the server.
 - **Time Zone Planner:** compare cities and time zones hour by hour, pick a time and share it as a link. Runs in your browser.
@@ -22,7 +22,7 @@ You need a server with Ubuntu 24.04 or 26.04 and a domain name that leads to it.
     cd blipKit
     sudo ./install.sh
 
-It asks for the domain, an optional email address for Let's Encrypt, whether to use the two extra names for What's My IP, and whether to secure the server too. Then it compiles blipKit, installs [Caddy](https://caddyserver.com) for HTTPS and downloads the IP databases. `./install.sh --help` lists the options for installing without questions.
+It asks for the domain, an optional email address for the certificate (it goes to [Let's Encrypt](https://letsencrypt.org), or to [ZeroSSL](https://zerossl.com) if Let's Encrypt does not answer), whether to use the two extra names for What's My IP, and whether to secure the server too. Then it compiles blipKit, installs [Caddy](https://caddyserver.com) for HTTPS and downloads the IP databases. `./install.sh --help` lists the options for installing without questions.
 
 To update, or after changing `site.config.json` or `content/`:
 
@@ -50,15 +50,6 @@ You cannot lock yourself out by accident: the script asks you to log in from a s
 ### Remove it
 
 `sudo ./install.sh --uninstall` removes blipKit, and Caddy if blipKit installed it. SSH, firewall and update settings stay.
-
-## Run it locally
-
-You need [Go](https://go.dev/dl/) 1.27 or newer.
-
-    cd server
-    go run . -root .. -dev
-
-Then open <http://127.0.0.1:8080>. With `-dev`, edits to pages and config show up when you reload.
 
 ## Configure
 
@@ -88,15 +79,6 @@ Create `tools/<name>/` and add `<name>` to `tools` in `site.config.json`:
 - Icon: a `<symbol>` with the id `<name>` in `web/icons/sprite.svg`, 24 x 24, lines in `currentColor` and one dot in `var(--accent)`. Without it, the tool has no icon. `apps` is the icon of every entry in the Apps section.
 
 The site's own icon is `blipkit.svg`, `blipkit.ico` and `apple-touch-icon.png` in the same folder.
-
-## Tests
-
-    node --test
-    cd server && go vet ./... && go test ./...
-
-Node.js is only needed for the tests.
-
-`dev/test-install.sh` tests `install.sh`. It changes the whole system, so run it only on a throwaway machine. GitHub runs everything for each push, on Ubuntu 24.04 and 26.04, amd64 and arm64.
 
 ## Font
 
